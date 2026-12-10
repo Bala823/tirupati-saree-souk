@@ -33,7 +33,7 @@ use the editor.
 
 - Public catalog reads go through `getProducts` in `src/lib/products.functions.ts` (signed-out client, SSR-safe). Why: storefront is public and server-rendered.
 - Admin writes use the browser Supabase client under `src/routes/_authenticated/`; RLS + `has_role(uid, 'admin')` is the only write gate. Why: no service-role code needed.
-- Product photos live in the private `product-images` bucket and are served via `/api/product-image/$` (`productImageUrl` in `src/lib/catalog.ts`); store `image_path`, never a full URL. Why: workspace blocks public buckets.
+- Product photos live in the private `product-images` bucket with no public read policy; `/api/product-image/$` is the only public path and reads one file by exact path with the server-only admin client (`productImageUrl` in `src/lib/catalog.ts`). Store `image_path`, never a full URL. Why: no client can list or bulk-read storage.
 - Admin accounts are granted by the `admin_emails` table + signup trigger; never by client code. Why: prevents privilege escalation.
 - Business rules (price format, WhatsApp messages, filtering, wishlist total) live in `src/lib/catalog.ts` with tests in `src/test/catalog.test.ts`. Why: single tested source.
 - Wishlist is browser-only (`src/hooks/use-wishlist.ts`, localStorage ids). Why: customers have no accounts.
