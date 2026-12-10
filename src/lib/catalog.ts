@@ -6,7 +6,7 @@ export const STORE = {
   phoneHref: "tel:+919581040640",
   whatsappBase: "https://wa.me/919581040640",
   mapsHref:
-    "https://www.google.com/maps/search/?api=1&query=Yadava+Street+Varadaraja+Nagar+Tirupati",
+    "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
 } as const;
 
 export const CATEGORIES = ["Sarees", "Shirting", "Clothing"] as const;
