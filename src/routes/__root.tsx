@@ -83,14 +83,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Srivalli Textiles | Saree & Textile Showroom, Tirupati" },
+      { title: "Srivalli Textiles | Saree & Textile Store, Tirupati" },
       {
         name: "description",
         content:
           "Sarees, shirting and clothing from Srivalli Textiles, Yadava Street, Varadaraja Nagar, Tirupati.",
       },
       { name: "author", content: "Srivalli Textiles" },
-      { property: "og:title", content: "Srivalli Textiles | Saree & Textile Showroom, Tirupati" },
+      { property: "og:title", content: "Srivalli Textiles | Saree & Textile Store, Tirupati" },
       {
         property: "og:description",
         content:
@@ -109,7 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,700&family=Manrope:wght@400;500;600;700&display=swap",
       },
     ],
   }),

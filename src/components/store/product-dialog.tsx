@@ -37,7 +37,7 @@ export function ProductDialog({
                 {product.description || "Ask us on WhatsApp for fabric and size details."}
               </DialogDescription>
               <p className="border-l-2 border-gold pl-3 text-sm text-muted-foreground">
-                Prices are for reference. Purchases are made at our Tirupati showroom.
+                Prices are for reference. Purchases are made at our Tirupati store.
               </p>
               <div className="mt-auto flex items-center gap-3 pt-2">
                 <WhatsAppInquiry product={product} />

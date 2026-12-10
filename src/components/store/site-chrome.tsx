@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
+import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt } from "lucide-react";
 
 import heroImage from "@/assets/hero.jpg";
 import { STORE } from "@/lib/catalog";
@@ -17,10 +17,11 @@ export function SiteHeader({
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="min-w-0">
-          <p className="font-display text-3xl font-bold leading-none text-primary sm:text-4xl">
-            {STORE.name}
+          <p className="font-display text-4xl font-bold leading-none tracking-tight text-primary sm:text-5xl">
+            Srivalli <span className="italic text-gold-foreground">Textiles</span>
           </p>
-          <p className="mt-1.5 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <span aria-hidden className="mt-2 block h-0.5 w-24 rounded-full bg-gold" />
+          <p className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <MapPin className="size-3.5 shrink-0 text-gold" aria-hidden />
             <span className="truncate">{STORE.address}</span>
           </p>
@@ -66,15 +67,20 @@ export function Hero() {
       />
       <div className="absolute inset-0 -z-10 bg-linear-to-r from-foreground/90 via-foreground/65 to-foreground/20" />
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-          Saree &amp; textile showroom · Tirupati
+        <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-gold sm:text-sm sm:tracking-[0.25em]">
+          <span aria-hidden className="hidden h-px w-10 bg-gold sm:block" />
+          Saree &amp; textile store · Tirupati
         </p>
-        <h1 className="mt-4 max-w-2xl text-5xl font-semibold leading-[1.05] text-background sm:text-6xl">
-          Traditional weaves for every occasion
+        <h1 className="mt-5 max-w-3xl text-5xl font-bold leading-[1.02] text-background sm:text-7xl">
+          Traditional weaves for <span className="italic text-gold">every occasion</span>
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-background/85 sm:text-lg">
           Festive silk sarees, fine suiting and shirting, dresses and more. Browse here, save what you
           love, and see it in person at our store.
+        </p>
+        <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-md border border-gold/70 bg-foreground/50 px-4 py-2.5 text-sm font-semibold text-background">
+          <Shirt className="size-4 shrink-0 text-gold" aria-hidden />
+          All uniforms are available at our store
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
@@ -143,6 +149,10 @@ export function ContactFooter() {
               Visit our store at {STORE.address}
             </p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
+              <Shirt className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
+              All uniforms are available at our store.
+            </p>
+            <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
               Store hours: to be updated soon. Please call before visiting.
             </p>
@@ -159,7 +169,7 @@ export function ContactFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-2 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {STORE.name}, Tirupati. Products are sold at our showroom only; this website does not
+            © {STORE.name}, Tirupati. Products are sold at our store only; this website does not
             take payments.
           </p>
           <Link to="/admin" className="shrink-0 text-sm font-bold text-primary-foreground underline underline-offset-4 hover:text-gold">

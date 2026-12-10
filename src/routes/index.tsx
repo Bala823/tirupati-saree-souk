@@ -51,13 +51,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Browse sarees, suiting, shirting and dresses from Srivalli Textiles, Tirupati. Save favourites, inquire on WhatsApp and visit our showroom on Yadava Street, Varadaraja Nagar.",
+          "Browse sarees, suiting, shirting and dresses from Srivalli Textiles, Tirupati. Save favourites, inquire on WhatsApp and visit our store on Yadava Street, Varadaraja Nagar. All uniforms available in store.",
       },
       { property: "og:title", content: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati" },
       {
         property: "og:description",
         content:
-          "Traditional weaves, festive sarees, suiting, shirting and dresses. Inquire on WhatsApp or visit our Tirupati showroom.",
+          "Traditional weaves, festive sarees, suiting, shirting and dresses. Inquire on WhatsApp or visit our Tirupati store. All uniforms available in store.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -136,7 +136,7 @@ function Index() {
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-foreground/60">
             Our collections
           </p>
-          <h2 className="mt-2 text-4xl font-semibold sm:text-5xl">Browse the showroom</h2>
+          <h2 className="mt-2 text-4xl font-bold sm:text-5xl">Browse our collection</h2>
 
           <div className="mt-8 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
             <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-2">
