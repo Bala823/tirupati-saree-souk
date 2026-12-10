@@ -39,3 +39,4 @@ use the editor.
 - Wishlist is browser-only (`src/hooks/use-wishlist.ts`, localStorage ids). Why: customers have no accounts.
 - Product photos are shrunk in the browser by `compressImage` (`src/lib/compress-image.ts`) before upload; every admin upload path must go through it. Why: keeps storage small without server-side image work.
 - A shared wishlist is the public `/wishlist?items=<ids>` page, built from `wishlistSharePath`/`parseSharedWishlist` in `src/lib/catalog.ts`; the WhatsApp message carries that link. Why: wa.me links cannot attach photos, and nothing is stored per customer.
+- Admin access needs a session plus the per-tab mark from `src/lib/admin-lock.ts`, set only right after a password is typed; `__root.tsx` signs out on any page outside `/admin`. New sign-in paths must call `markAdminUnlocked`. Why: the owner wants the password asked on every visit.

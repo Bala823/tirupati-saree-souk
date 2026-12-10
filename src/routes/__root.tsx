@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { clearAdminUnlock, isAdminUnlocked, pageEndsAdminSignIn } from "@/lib/admin-lock";
 
 function NotFoundComponent() {
   return (
@@ -145,6 +146,17 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // Leaving the admin area signs the admin out, so coming back asks for the password again.
+  useEffect(() => {
+    const lockIfLeft = () => {
+      if (!isAdminUnlocked() || !pageEndsAdminSignIn(router.state.location.pathname)) return;
+      clearAdminUnlock();
+      void supabase.auth.signOut({ scope: "local" });
+    };
+    lockIfLeft();
+    return router.subscribe("onResolved", lockIfLeft);
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>

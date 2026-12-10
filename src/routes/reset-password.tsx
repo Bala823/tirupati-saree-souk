@@ -6,6 +6,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { markAdminUnlocked } from "@/lib/admin-lock";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -49,6 +50,7 @@ function ResetPasswordPage() {
       return;
     }
     toast.success("Password updated");
+    markAdminUnlocked();
     await navigate({ to: "/admin", replace: true });
   };
 

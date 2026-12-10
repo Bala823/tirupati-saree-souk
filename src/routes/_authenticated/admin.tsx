@@ -35,6 +35,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { clearAdminUnlock } from "@/lib/admin-lock";
 import { compressImage } from "@/lib/compress-image";
 import { CATEGORIES, formatPrice, isCategory, type Category, type Product } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -117,6 +118,7 @@ function AdminPage() {
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
+    clearAdminUnlock();
     await supabase.auth.signOut();
     await navigate({ to: "/auth", replace: true });
   };

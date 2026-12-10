@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { clearAdminUnlock, markAdminUnlocked } from "@/lib/admin-lock";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -33,11 +34,13 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  // Opening the login page always starts from signed out, so the password is asked every time.
   useEffect(() => {
+    clearAdminUnlock();
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/admin", replace: true });
+      if (data.session) void supabase.auth.signOut({ scope: "local" });
     });
-  }, [navigate]);
+  }, []);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -47,6 +50,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        markAdminUnlocked();
         await navigate({ to: "/admin", replace: true });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
@@ -55,7 +59,10 @@ function AuthPage() {
           options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
         if (error) throw error;
-        if (data.session) await navigate({ to: "/admin", replace: true });
+        if (data.session) {
+          markAdminUnlocked();
+          await navigate({ to: "/admin", replace: true });
+        }
         else setNotice("Check your email and open the confirmation link, then sign in here.");
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
