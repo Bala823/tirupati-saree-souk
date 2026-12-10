@@ -162,7 +162,7 @@ export function ContactFooter() {
             © {STORE.name}, Tirupati. Products are sold at our showroom only; this website does not
             take payments.
           </p>
-          <Link to="/admin" className="underline-offset-4 hover:text-primary-foreground hover:underline">
+          <Link to="/admin" className="shrink-0 text-sm font-bold text-primary-foreground underline underline-offset-4 hover:text-gold">
             Admin Login
           </Link>
         </div>

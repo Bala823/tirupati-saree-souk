@@ -35,6 +35,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/compress-image";
 import { CATEGORIES, formatPrice, isCategory, type Category, type Product } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +61,8 @@ function errorText(err: unknown) {
   return err instanceof Error ? err.message : "Something went wrong. Please try again.";
 }
 
-async function uploadImage(file: File): Promise<string> {
+async function uploadImage(original: File): Promise<string> {
+  const file = await compressImage(original);
   const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `products/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage

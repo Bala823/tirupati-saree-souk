@@ -37,3 +37,4 @@ use the editor.
 - Admin accounts are granted by the `admin_emails` table + signup trigger; never by client code. Why: prevents privilege escalation.
 - Business rules (price format, WhatsApp messages, filtering, wishlist total) live in `src/lib/catalog.ts` with tests in `src/test/catalog.test.ts`. Why: single tested source.
 - Wishlist is browser-only (`src/hooks/use-wishlist.ts`, localStorage ids). Why: customers have no accounts.
+- Product photos are shrunk in the browser by `compressImage` (`src/lib/compress-image.ts`) before upload; every admin upload path must go through it. Why: keeps storage small without server-side image work.
