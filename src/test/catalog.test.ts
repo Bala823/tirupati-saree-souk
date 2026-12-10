@@ -4,7 +4,10 @@ import {
   filterAndSort,
   formatPrice,
   inquiryMessage,
+  parseSharedWishlist,
   whatsappLink,
+  wishlistMessage,
+  wishlistSharePath,
   wishlistTotal,
   type Product,
 } from "@/lib/catalog";
@@ -51,5 +54,28 @@ describe("catalog rules", () => {
       inStockOnly: true,
     });
     expect(result.map((p) => p.id)).toEqual(["b", "a"]);
+  });
+
+  it("puts a link to the wishlist photos in the shared WhatsApp message", () => {
+    const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
+    const link = `https://example.com${wishlistSharePath(ids)}`;
+    const msg = wishlistMessage(
+      [
+        { name: "Silk Saree", price: 2450 },
+        { name: "Cotton Shirting", price: 950 },
+      ],
+      link,
+    );
+    expect(msg).toContain("1. Silk Saree - ₹2,450");
+    expect(msg).toContain("Estimated total: ₹3,400");
+    expect(msg).toContain(`See the photos of these items here: ${link}`);
+  });
+
+  it("reads the saved items back from a shared wishlist link and ignores anything else", () => {
+    const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"];
+    const items = new URL(`https://example.com${wishlistSharePath(ids)}`).searchParams.get("items");
+    expect(parseSharedWishlist(items ?? undefined)).toEqual(ids);
+    expect(parseSharedWishlist(`${ids[0] ?? ""},not-a-product,${ids[0] ?? ""}`)).toEqual([ids[0]]);
+    expect(parseSharedWishlist(undefined)).toEqual([]);
   });
 });

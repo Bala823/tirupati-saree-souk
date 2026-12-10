@@ -56,12 +56,31 @@ export function wishlistTotal(products: Pick<Product, "price">[]): number {
   return products.reduce((sum, p) => sum + p.price, 0);
 }
 
-export function wishlistMessage(products: Pick<Product, "name" | "price">[]): string {
+const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_SHARED_ITEMS = 50;
+
+/** Path of the page that shows a shared wishlist with its photos. */
+export function wishlistSharePath(ids: string[]): string {
+  return `/wishlist?items=${ids.join(",")}`;
+}
+
+/** Product ids from a shared wishlist link; anything that is not a product id is dropped. */
+export function parseSharedWishlist(items: string | undefined): string[] {
+  if (!items) return [];
+  const ids = items.split(",").filter((id) => ID_PATTERN.test(id));
+  return [...new Set(ids)].slice(0, MAX_SHARED_ITEMS);
+}
+
+export function wishlistMessage(
+  products: Pick<Product, "name" | "price">[],
+  photosLink?: string,
+): string {
   const lines = products.map((p, i) => `${i + 1}. ${p.name} - ${formatPrice(p.price)}`);
   return [
     `Hello ${STORE.contactName}, here is my wishlist from the ${STORE.name} website:`,
     ...lines,
     `Estimated total: ${formatPrice(wishlistTotal(products))}`,
+    ...(photosLink ? [`See the photos of these items here: ${photosLink}`] : []),
     "Please let me know about availability.",
   ].join("\n");
 }

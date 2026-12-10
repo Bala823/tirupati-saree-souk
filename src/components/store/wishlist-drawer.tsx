@@ -1,7 +1,14 @@
 import { Heart, MessageCircle, Trash2 } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { formatPrice, whatsappLink, wishlistMessage, wishlistTotal, type Product } from "@/lib/catalog";
+import {
+  formatPrice,
+  whatsappLink,
+  wishlistMessage,
+  wishlistSharePath,
+  wishlistTotal,
+  type Product,
+} from "@/lib/catalog";
 
 import { ProductImage, StockBadge } from "./product-bits";
 
@@ -16,6 +23,11 @@ export function WishlistDrawer({
   items: Product[];
   onRemove: (id: string) => void;
 }) {
+  // The drawer's list only renders in the browser, once the saved items are known.
+  const photosLink =
+    typeof window === "undefined"
+      ? undefined
+      : `${window.location.origin}${wishlistSharePath(items.map((p) => p.id))}`;
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
@@ -66,7 +78,7 @@ export function WishlistDrawer({
                 </span>
               </div>
               <a
-                href={whatsappLink(wishlistMessage(items))}
+                href={whatsappLink(wishlistMessage(items, photosLink))}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -74,6 +86,9 @@ export function WishlistDrawer({
                 <MessageCircle className="size-4" aria-hidden />
                 Share Wishlist on WhatsApp
               </a>
+              <p className="text-center text-xs text-muted-foreground">
+                The message includes a link that shows us the photos of your saved items.
+              </p>
             </div>
           </>
         )}
