@@ -78,4 +78,13 @@ describe("catalog rules", () => {
     expect(parseSharedWishlist(`${ids[0] ?? ""},not-a-product,${ids[0] ?? ""}`)).toEqual([ids[0]]);
     expect(parseSharedWishlist(undefined)).toEqual([]);
   });
+
+  it("adds a link to the product's photo and details to the inquiry", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const link = `https://example.com${wishlistSharePath([id])}`;
+    const msg = inquiryMessage({ name: "Kanchipuram Pure Silk Saree", price: 2450 }, link);
+    expect(msg).toBe(
+      `Hello Jhansi Lakshmi Vatti, I saw Kanchipuram Pure Silk Saree (₹2,450) on the Srivalli Textiles website and would like to know more.\nSee the photo and details of this item here: ${link}`,
+    );
+  });
 });

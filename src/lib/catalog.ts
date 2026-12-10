@@ -44,8 +44,12 @@ export function productImageUrl(imagePath: string | null): string | null {
   return `/api/product-image/${imagePath.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-export function inquiryMessage(product: Pick<Product, "name" | "price">): string {
-  return `Hello ${STORE.contactName}, I saw ${product.name} (${formatPrice(product.price)}) on the ${STORE.name} website and would like to know more.`;
+export function inquiryMessage(
+  product: Pick<Product, "name" | "price">,
+  photoLink?: string,
+): string {
+  const text = `Hello ${STORE.contactName}, I saw ${product.name} (${formatPrice(product.price)}) on the ${STORE.name} website and would like to know more.`;
+  return photoLink ? `${text}\nSee the photo and details of this item here: ${photoLink}` : text;
 }
 
 export function whatsappLink(message?: string): string {
@@ -59,7 +63,7 @@ export function wishlistTotal(products: Pick<Product, "price">[]): number {
 const ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_SHARED_ITEMS = 50;
 
-/** Path of the page that shows a shared wishlist with its photos. */
+/** Path of the page that shows shared items (a wishlist or one product) with their photos. */
 export function wishlistSharePath(ids: string[]): string {
   return `/wishlist?items=${ids.join(",")}`;
 }

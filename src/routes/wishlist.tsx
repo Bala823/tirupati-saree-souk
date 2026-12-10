@@ -16,16 +16,16 @@ export const Route = createFileRoute("/wishlist")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
-      { title: "Shared Wishlist | Srivalli Textiles" },
+      { title: "Shared Items | Srivalli Textiles" },
       {
         name: "description",
         content:
-          "A customer's saved items from Srivalli Textiles, Tirupati, with photos, prices and stock status.",
+          "Items a customer shared from Srivalli Textiles, Tirupati, with photos, prices and stock status.",
       },
-      { property: "og:title", content: "Shared Wishlist | Srivalli Textiles" },
+      { property: "og:title", content: "Shared Items | Srivalli Textiles" },
       {
         property: "og:description",
-        content: "Saved items from Srivalli Textiles, Tirupati, with photos and prices.",
+        content: "Items shared from Srivalli Textiles, Tirupati, with photos and prices.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -41,7 +41,7 @@ function SharedWishlistError({ reset }: ErrorComponentProps) {
   const router = useRouter();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-4 text-center">
-      <h1 className="text-3xl font-semibold">We couldn't load this wishlist</h1>
+      <h1 className="text-3xl font-semibold">We couldn't load these items</h1>
       <p className="text-sm text-muted-foreground">Please try again in a moment.</p>
       <button
         type="button"
@@ -86,9 +86,13 @@ function SharedWishlist() {
 
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-foreground/60">
-          Shared wishlist
+          Shared from the website
         </p>
-        <h1 className="mt-2 text-4xl font-bold">Items this customer liked</h1>
+        <h1 className="mt-2 text-4xl font-bold">
+          {saved.length === 1
+            ? "Item this customer is interested in"
+            : "Items this customer is interested in"}
+        </h1>
 
         {saved.length === 0 ? (
           <p className="mt-10 text-muted-foreground">

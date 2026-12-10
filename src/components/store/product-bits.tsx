@@ -1,7 +1,25 @@
 import { Heart, ImageOff, MessageCircle } from "lucide-react";
+import { useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
-import { inquiryMessage, productImageUrl, whatsappLink, type Product } from "@/lib/catalog";
+import {
+  inquiryMessage,
+  productImageUrl,
+  whatsappLink,
+  wishlistSharePath,
+  type Product,
+} from "@/lib/catalog";
+
+const noSubscription = () => () => {};
+
+/** The site's address, known only in the browser; null while the server renders. */
+function useSiteOrigin(): string | null {
+  return useSyncExternalStore(
+    noSubscription,
+    () => window.location.origin,
+    () => null,
+  );
+}
 
 export function StockBadge({ inStock, className }: { inStock: boolean; className?: string }) {
   return (
@@ -84,12 +102,14 @@ export function WhatsAppInquiry({
   product,
   className,
 }: {
-  product: Pick<Product, "name" | "price">;
+  product: Pick<Product, "id" | "name" | "price">;
   className?: string;
 }) {
+  const origin = useSiteOrigin();
+  const photoLink = origin ? `${origin}${wishlistSharePath([product.id])}` : undefined;
   return (
     <a
-      href={whatsappLink(inquiryMessage(product))}
+      href={whatsappLink(inquiryMessage(product, photoLink))}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
