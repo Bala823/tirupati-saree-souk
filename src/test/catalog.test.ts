@@ -43,7 +43,7 @@ describe("catalog rules", () => {
       make({ id: "a", category: "Sarees", price: 500 }),
       make({ id: "b", category: "Sarees", price: 200 }),
       make({ id: "c", category: "Sarees", price: 100, in_stock: false }),
-      make({ id: "d", category: "Shirting", price: 50 }),
+      make({ id: "d", category: "Suiting and Shirting", price: 50 }),
     ];
     const result = filterAndSort(products, {
       category: "Sarees",

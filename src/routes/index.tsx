@@ -47,17 +47,17 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
-      { title: "Srivalli Textiles | Sarees, Shirting & Clothing in Tirupati" },
+      { title: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati" },
       {
         name: "description",
         content:
-          "Browse sarees, shirting and clothing from Srivalli Textiles, Tirupati. Save favourites, inquire on WhatsApp and visit our showroom on Yadava Street, Varadaraja Nagar.",
+          "Browse sarees, suiting, shirting and dresses from Srivalli Textiles, Tirupati. Save favourites, inquire on WhatsApp and visit our showroom on Yadava Street, Varadaraja Nagar.",
       },
-      { property: "og:title", content: "Srivalli Textiles | Sarees, Shirting & Clothing in Tirupati" },
+      { property: "og:title", content: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati" },
       {
         property: "og:description",
         content:
-          "Traditional weaves, festive sarees, shirting and daily wear. Inquire on WhatsApp or visit our Tirupati showroom.",
+          "Traditional weaves, festive sarees, suiting, shirting and dresses. Inquire on WhatsApp or visit our Tirupati showroom.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

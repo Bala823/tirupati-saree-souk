@@ -9,7 +9,7 @@ export const STORE = {
     "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
 } as const;
 
-export const CATEGORIES = ["Sarees", "Shirting", "Clothing"] as const;
+export const CATEGORIES = ["Sarees", "Suiting and Shirting", "Dress and Others"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const SORTS = ["newest", "price-asc", "price-desc"] as const;

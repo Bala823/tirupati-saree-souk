@@ -15,6 +15,13 @@
       "when": 1796916103410,
       "tag": "0001_restrict_product_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796919845352,
+      "tag": "0002_rename_product_categories",
+      "breakpoints": true
     }
   ]
 }

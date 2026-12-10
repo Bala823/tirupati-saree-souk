@@ -73,7 +73,7 @@ export function Hero() {
           Traditional weaves for every occasion
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-background/85 sm:text-lg">
-          Festive silk sarees, fine shirting and comfortable daily wear. Browse here, save what you
+          Festive silk sarees, fine suiting and shirting, dresses and more. Browse here, save what you
           love, and see it in person at our store.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
