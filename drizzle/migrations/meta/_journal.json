@@ -22,20 +22,6 @@
       "when": 1796919845352,
       "tag": "0002_rename_product_categories",
       "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797015268296,
-      "tag": "0003_ethnic_wear_category_and_extra_photos",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797015399922,
-      "tag": "0004_split_ethnic_wear_into_two_categories",
-      "breakpoints": true
     }
   ]
 }

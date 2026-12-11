@@ -3,13 +3,8 @@ import { createFileRoute, Link, useRouter, type ErrorComponentProps } from "@tan
 import { useMemo } from "react";
 
 import { ProductImage, StockBadge } from "@/components/store/product-bits";
-import {
-  formatPrice,
-  parseSharedWishlist,
-  resolveStoreInfo,
-  wishlistTotal,
-} from "@/lib/catalog";
-import { productsQueryOptions, storeSettingsQueryOptions } from "@/lib/products.functions";
+import { STORE, formatPrice, parseSharedWishlist, wishlistTotal } from "@/lib/catalog";
+import { productsQueryOptions } from "@/lib/products.functions";
 
 type SharedSearch = { items?: string };
 
@@ -18,11 +13,7 @@ export const Route = createFileRoute("/wishlist")({
     const items = s["items"];
     return typeof items === "string" && items ? { items } : {};
   },
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(productsQueryOptions),
-      context.queryClient.ensureQueryData(storeSettingsQueryOptions),
-    ]),
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
   head: () => ({
     meta: [
       { title: "Shared Items | Srivalli Textiles" },
@@ -68,8 +59,6 @@ function SharedWishlistError({ reset }: ErrorComponentProps) {
 
 function SharedWishlist() {
   const { data: products } = useSuspenseQuery(productsQueryOptions);
-  const { data: storeSettings } = useSuspenseQuery(storeSettingsQueryOptions);
-  const store = useMemo(() => resolveStoreInfo(storeSettings), [storeSettings]);
   const { items } = Route.useSearch();
   const ids = useMemo(() => parseSharedWishlist(items), [items]);
   const saved = useMemo(
@@ -83,8 +72,8 @@ function SharedWishlist() {
       <header className="border-b border-border bg-card">
         <div className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate font-display text-2xl font-bold text-primary">{store.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{store.address}</p>
+            <p className="truncate font-display text-2xl font-bold text-primary">{STORE.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{STORE.address}</p>
           </div>
           <Link
             to="/"

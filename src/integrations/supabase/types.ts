@@ -32,7 +32,6 @@ export type Database = {
           category: string
           created_at: string
           description: string
-          extra_image_paths: string[]
           id: string
           image_path: string | null
           in_stock: boolean
@@ -45,7 +44,6 @@ export type Database = {
           category: string
           created_at?: string
           description?: string
-          extra_image_paths?: string[]
           id?: string
           image_path?: string | null
           in_stock?: boolean
@@ -57,7 +55,6 @@ export type Database = {
           category?: string
           created_at?: string
           description?: string
-          extra_image_paths?: string[]
           id?: string
           image_path?: string | null
           in_stock?: boolean
