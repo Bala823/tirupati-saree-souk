@@ -6,11 +6,16 @@ export const STORE = {
   phoneHref: "tel:+919581040640",
   whatsappBase: "https://wa.me/919581040640",
   hours: "Monday – Sunday, 9:30 AM – 9:00 PM",
-  mapsHref:
-    "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
+  mapsHref: "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
+  mapEmbedSrc:
+    "https://www.google.com/maps?q=Sri+Valli+Textiles,+1-78,+Yadava+St,+Varadaraja+Nagar,+Tirupati,+Andhra+Pradesh+517501&z=17&output=embed",
+  about:
+    "The owners of Srivalli Textiles come from Rajahmundry and run this store on Yadava Street, Varadaraja Nagar, Tirupati. We keep sarees, suiting and shirting, dhotis, kurtas and dresses for festivals, weddings and everyday use. Browse the collection here, then visit us to feel the fabric and choose what suits you.",
+  uniforms:
+    "We also keep school and work uniforms in the store. They are not listed on this website, so message us with the school or workplace and we will tell you what is available.",
 } as const;
 
-export const CATEGORIES = ["Sarees", "Suiting and Shirting", "Dress and Others"] as const;
+export const CATEGORIES = ["Sarees", "Suiting and Shirting", "Dhotis & Kurtas", "Dresses"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const SORTS = ["newest", "price-asc", "price-desc"] as const;
@@ -24,8 +29,34 @@ export type Product = {
   price: number;
   in_stock: boolean;
   image_path: string | null;
+  extra_image_paths: string[];
   created_at: string;
 };
+
+/** How many photos a product can have besides its main photo. */
+export const MAX_EXTRA_PHOTOS = 4;
+
+/** Every photo of a product, main photo first. */
+export function productPhotos(
+  product: Pick<Product, "image_path" | "extra_image_paths">,
+): string[] {
+  return [...(product.image_path ? [product.image_path] : []), ...product.extra_image_paths];
+}
+
+/** True when every word of the search text appears in the product's name, description or category. */
+export function matchesSearch(
+  product: Pick<Product, "name" | "description" | "category">,
+  query: string | undefined,
+): boolean {
+  const words = (query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const text = `${product.name} ${product.description} ${product.category}`.toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
+export function uniformsMessage(): string {
+  return `Hello ${STORE.contactName}, I would like to ask about uniforms at ${STORE.name}.`;
+}
 
 export function isCategory(value: unknown): value is Category {
   return typeof value === "string" && (CATEGORIES as readonly string[]).includes(value);
@@ -92,10 +123,18 @@ export function wishlistMessage(
 
 export function filterAndSort(
   products: Product[],
-  opts: { category?: Category | undefined; sort?: SortKey | undefined; inStockOnly?: boolean },
+  opts: {
+    category?: Category | undefined;
+    sort?: SortKey | undefined;
+    inStockOnly?: boolean;
+    query?: string | undefined;
+  },
 ): Product[] {
   const list = products.filter(
-    (p) => (!opts.category || p.category === opts.category) && (!opts.inStockOnly || p.in_stock),
+    (p) =>
+      (!opts.category || p.category === opts.category) &&
+      (!opts.inStockOnly || p.in_stock) &&
+      matchesSearch(p, opts.query),
   );
   const sort = opts.sort ?? "newest";
   return [...list].sort((a, b) => {

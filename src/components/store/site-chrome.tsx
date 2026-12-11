@@ -1,7 +1,7 @@
 import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt, Store } from "lucide-react";
 
 import heroImage from "@/assets/hero.jpg";
-import { STORE } from "@/lib/catalog";
+import { STORE, uniformsMessage, whatsappLink } from "@/lib/catalog";
 
 export function SiteHeader({
   wishlistCount,
@@ -76,12 +76,8 @@ export function Hero() {
           Traditional weaves for <span className="italic text-gold">every occasion</span>
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-background/85 sm:text-lg">
-          Festive silk sarees, fine suiting and shirting, dresses and more. Browse here, save what
+          Festive silk sarees, fine suiting and shirting, dhotis, kurtas and dresses. Browse here, save what
           you love, and see it in person at our store.
-        </p>
-        <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-md border border-gold/70 bg-foreground/50 px-4 py-2.5 text-sm font-semibold text-background">
-          <Shirt className="size-4 shrink-0 text-gold" aria-hidden />
-          All uniforms are available at our store
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
@@ -126,14 +122,75 @@ export function InStoreNotice({ className = "" }: { className?: string }) {
   );
 }
 
+/** The single place the site mentions uniforms, which are sold in store and not listed online. */
+export function UniformsInfo({ className = "" }: { className?: string }) {
+  return (
+    <section
+      aria-labelledby="uniforms-heading"
+      className={`grid gap-4 rounded-lg border border-border bg-secondary/60 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center ${className}`}
+    >
+      <div className="flex min-w-0 items-start gap-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <Shirt className="size-5" aria-hidden />
+        </span>
+        <div className="min-w-0">
+          <h3 id="uniforms-heading" className="text-2xl font-semibold">
+            Uniforms
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{STORE.uniforms}</p>
+        </div>
+      </div>
+      <a
+        href={whatsappLink(uniformsMessage())}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <MessageCircle className="size-4" aria-hidden />
+        Ask about uniforms
+      </a>
+    </section>
+  );
+}
+
+/** Phone-only bar fixed to the bottom of the screen with one-tap WhatsApp and call buttons. */
+export function MobileContactBar() {
+  const btn =
+    "inline-flex h-14 items-center justify-center gap-2 text-sm font-bold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+  return (
+    <nav
+      aria-label="Quick contact"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-border shadow-[0_-4px_16px_rgb(0_0_0/0.12)] sm:hidden"
+    >
+      <a
+        href={STORE.whatsappBase}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${btn} bg-gold text-gold-foreground`}
+      >
+        <MessageCircle className="size-5" aria-hidden />
+        Chat on WhatsApp
+      </a>
+      <a href={STORE.phoneHref} className={`${btn} bg-primary text-primary-foreground`}>
+        <Phone className="size-5" aria-hidden />
+        Call Now
+      </a>
+    </nav>
+  );
+}
+
 export function ContactFooter() {
   const actionBtn =
     "inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold";
   return (
-    <footer id="contact" className="scroll-mt-28 bg-primary text-primary-foreground">
+    <footer id="contact" className="scroll-mt-28 bg-primary pb-14 text-primary-foreground sm:pb-0">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Get in touch</p>
         <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">Contact Us</h2>
+        <section className="mt-8 max-w-3xl border-l-2 border-gold pl-5">
+          <h3 className="text-2xl font-semibold">About Srivalli Textiles</h3>
+          <p className="mt-2 text-base leading-relaxed text-primary-foreground/85">{STORE.about}</p>
+        </section>
         <div className="mt-10 grid gap-10 md:grid-cols-2">
           <section>
             <h3 className="text-2xl font-semibold">Online Inquiries &amp; WhatsApp</h3>
@@ -173,10 +230,6 @@ export function ContactFooter() {
               Visit our store at {STORE.address}
             </p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
-              <Shirt className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              All uniforms are available at our store.
-            </p>
-            <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
               Store hours: {STORE.hours}
             </p>
@@ -191,7 +244,17 @@ export function ContactFooter() {
             </a>
           </section>
         </div>
-        <p className="mt-14 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70">
+        <div className="mt-10 overflow-hidden rounded-lg border border-primary-foreground/25 bg-primary-foreground/10">
+          <iframe
+            title="Map showing Srivalli Textiles in Tirupati"
+            src={STORE.mapEmbedSrc}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            className="block h-80 w-full border-0 sm:h-96"
+          />
+        </div>
+        <p className="mt-10 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70">
           © {STORE.name}, Tirupati. Products are sold at our store only; this website does not take
           payments.
         </p>

@@ -101,9 +101,11 @@ export function WishlistButton({
 export function WhatsAppInquiry({
   product,
   className,
+  label = "Inquire on WhatsApp",
 }: {
   product: Pick<Product, "id" | "name" | "price">;
   className?: string;
+  label?: string;
 }) {
   const origin = useSiteOrigin();
   const photoLink = origin ? `${origin}${wishlistSharePath([product.id])}` : undefined;
@@ -118,7 +120,7 @@ export function WhatsAppInquiry({
       )}
     >
       <MessageCircle className="size-4" aria-hidden />
-      Inquire on WhatsApp
+      {label}
     </a>
   );
 }

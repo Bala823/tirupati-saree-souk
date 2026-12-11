@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ExternalLink, LogOut, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, LogOut, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -37,7 +37,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { clearAdminUnlock } from "@/lib/admin-lock";
 import { compressImage } from "@/lib/compress-image";
-import { CATEGORIES, formatPrice, isCategory, type Category, type Product } from "@/lib/catalog";
+import {
+  CATEGORIES,
+  MAX_EXTRA_PHOTOS,
+  formatPrice,
+  isCategory,
+  productImageUrl,
+  type Category,
+  type Product,
+} from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 const BUCKET = "product-images";
@@ -77,6 +85,10 @@ async function removeImage(path: string | null) {
   if (path) await supabase.storage.from(BUCKET).remove([path]);
 }
 
+async function removeImages(paths: string[]) {
+  if (paths.length > 0) await supabase.storage.from(BUCKET).remove(paths);
+}
+
 function AdminPage() {
   const { userId, userEmail } = Route.useRouteContext();
   const navigate = useNavigate();
@@ -101,7 +113,7 @@ function AdminPage() {
     queryFn: async (): Promise<Product[]> => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, category, description, price, in_stock, image_path, created_at")
+        .select("id, name, category, description, price, in_stock, image_path, extra_image_paths, created_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -128,6 +140,7 @@ function AdminPage() {
       const { error } = await supabase.from("products").delete().eq("id", product.id);
       if (error) throw error;
       await removeImage(product.image_path);
+      await removeImages(product.extra_image_paths);
     },
     onSuccess: async () => {
       toast.success("Product removed");
@@ -417,6 +430,8 @@ function ProductFormDialog({
   const [description, setDescription] = useState("");
   const [inStock, setInStock] = useState(true);
   const [file, setFile] = useState<File | null>(null);
+  const [keptExtras, setKeptExtras] = useState<string[]>([]);
+  const [extraFiles, setExtraFiles] = useState<File[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -426,6 +441,8 @@ function ProductFormDialog({
     setDescription(product?.description ?? "");
     setInStock(product?.in_stock ?? true);
     setFile(null);
+    setKeptExtras(product?.extra_image_paths ?? []);
+    setExtraFiles([]);
   }, [open, product]);
 
   const save = useMutation({
@@ -436,23 +453,40 @@ function ProductFormDialog({
         throw new Error("Please enter the price in whole rupees.");
       }
       if (file && file.size > 5 * 1024 * 1024) throw new Error("Photo must be under 5 MB.");
+      if (keptExtras.length + extraFiles.length > MAX_EXTRA_PHOTOS) {
+        throw new Error(`You can add up to ${MAX_EXTRA_PHOTOS} more photos.`);
+      }
+      if (extraFiles.some((f) => f.size > 5 * 1024 * 1024)) {
+        throw new Error("Each photo must be under 5 MB.");
+      }
       const newPath = file ? await uploadImage(file) : null;
+      const newExtras: string[] = [];
+      try {
+        for (const extra of extraFiles) newExtras.push(await uploadImage(extra));
+      } catch (err) {
+        await removeImages([...(newPath ? [newPath] : []), ...newExtras]);
+        throw err;
+      }
       const values = {
         name: name.trim(),
         category,
         price: amount,
         description: description.trim(),
         in_stock: inStock,
+        extra_image_paths: [...keptExtras, ...newExtras],
         ...(newPath ? { image_path: newPath } : {}),
       };
       const { error } = product
         ? await supabase.from("products").update(values).eq("id", product.id)
         : await supabase.from("products").insert(values);
       if (error) {
-        await removeImage(newPath);
+        await removeImages([...(newPath ? [newPath] : []), ...newExtras]);
         throw error;
       }
       if (product && newPath) await removeImage(product.image_path);
+      if (product) {
+        await removeImages(product.extra_image_paths.filter((p) => !keptExtras.includes(p)));
+      }
     },
     onSuccess: async () => {
       toast.success(product ? "Product updated" : "Product added");
@@ -489,6 +523,45 @@ function ProductFormDialog({
               accept="image/*"
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="product-extra-images">
+              More photos (optional, up to {MAX_EXTRA_PHOTOS})
+            </Label>
+            {keptExtras.length > 0 && (
+              <ul className="flex flex-wrap gap-2">
+                {keptExtras.map((path, i) => (
+                  <li key={path} className="relative">
+                    <img
+                      src={productImageUrl(path) ?? undefined}
+                      alt={`Extra photo ${i + 1}`}
+                      width={64}
+                      height={64}
+                      className="size-16 rounded-md border border-border object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setKeptExtras((list) => list.filter((p) => p !== path))}
+                      aria-label={`Remove extra photo ${i + 1}`}
+                      className="absolute -right-1.5 -top-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-full bg-destructive text-destructive-foreground shadow-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="size-3.5" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Input
+              id="product-extra-images"
+              type="file"
+              accept="image/*"
+              multiple
+              disabled={keptExtras.length >= MAX_EXTRA_PHOTOS}
+              onChange={(e) => setExtraFiles(Array.from(e.target.files ?? []))}
+            />
+            <p className="text-xs text-muted-foreground">
+              Customers see these as small pictures under the main photo.
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="product-name">Product name</Label>

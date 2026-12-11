@@ -8,7 +8,7 @@ export const getProducts = createServerFn({ method: "GET" }).handler(async (): P
   const supabase = createPublicSupabase();
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, category, description, price, in_stock, image_path, created_at")
+    .select("id, name, category, description, price, in_stock, image_path, extra_image_paths, created_at")
     .order("created_at", { ascending: false });
   if (error) {
     console.error("getProducts failed", error.message);

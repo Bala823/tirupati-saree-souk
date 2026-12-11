@@ -2,6 +2,7 @@ import { formatPrice, type Product } from "@/lib/catalog";
 
 import { ProductImage, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
 
+/** The whole card opens the product's details; the heart and WhatsApp button sit above that click area. */
 export function ProductCard({
   product,
   saved,
@@ -14,28 +15,15 @@ export function ProductCard({
   onOpen: () => void;
 }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-soft">
-      <div className="relative">
-        <button
-          type="button"
-          onClick={onOpen}
-          className="block w-full cursor-pointer overflow-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={`View details of ${product.name}`}
-        >
-          <ProductImage
-            product={product}
-            className="transition-transform duration-500 group-hover:scale-[1.03]"
-          />
-        </button>
-        <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+    <article className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-soft transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
+      <div className="relative overflow-hidden">
+        <ProductImage
+          product={product}
+          className="transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+        <span className="absolute left-3 top-3 max-w-[calc(100%-5rem)] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
           {product.category}
         </span>
-        <WishlistButton
-          saved={saved}
-          onToggle={onToggleWishlist}
-          name={product.name}
-          className="absolute right-3 top-3"
-        />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="min-w-0">
@@ -43,7 +31,8 @@ export function ProductCard({
             <button
               type="button"
               onClick={onOpen}
-              className="cursor-pointer text-left hover:text-primary focus-visible:outline-hidden focus-visible:underline"
+              aria-label={`View details of ${product.name}`}
+              className="cursor-pointer text-left after:absolute after:inset-0 after:content-[''] group-hover:text-primary focus-visible:outline-hidden"
             >
               {product.name}
             </button>
@@ -58,8 +47,14 @@ export function ProductCard({
           </p>
           <StockBadge inStock={product.in_stock} />
         </div>
-        <WhatsAppInquiry product={product} />
+        <WhatsAppInquiry product={product} className="relative z-10" />
       </div>
+      <WishlistButton
+        saved={saved}
+        onToggle={onToggleWishlist}
+        name={product.name}
+        className="absolute right-3 top-3 z-10"
+      />
     </article>
   );
 }
