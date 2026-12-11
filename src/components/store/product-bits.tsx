@@ -1,8 +1,9 @@
 import { Heart, ImageOff, MessageCircle } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/utils";
 import {
+  STORE,
   inquiryMessage,
   productImageUrl,
   whatsappLink,
@@ -46,15 +47,16 @@ export function ProductImage({
   eager?: boolean;
 }) {
   const src = productImageUrl(product.image_path);
-  if (!src) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (!src || failedSrc === src) {
     return (
       <div
         className={cn(
-          "flex aspect-[3/4] w-full items-center justify-center bg-muted text-muted-foreground",
+          "flex aspect-[3/4] w-full flex-col items-center justify-center gap-1.5 bg-muted px-2 text-center text-muted-foreground",
           className,
         )}
       >
-        <ImageOff className="size-8" aria-hidden />
+        <ImageOff className="size-7 shrink-0 opacity-70" aria-hidden />
         <span className="sr-only">No photo for {product.name}</span>
       </div>
     );
@@ -66,6 +68,7 @@ export function ProductImage({
       width={900}
       height={1200}
       loading={eager ? "eager" : "lazy"}
+      onError={() => setFailedSrc(src)}
       className={cn("aspect-[3/4] w-full bg-muted object-cover", className)}
     />
   );
@@ -102,16 +105,18 @@ export function WhatsAppInquiry({
   product,
   className,
   label = "Inquire on WhatsApp",
+  whatsappBase = STORE.whatsappBase,
 }: {
   product: Pick<Product, "id" | "name" | "price">;
   className?: string;
   label?: string;
+  whatsappBase?: string;
 }) {
   const origin = useSiteOrigin();
   const photoLink = origin ? `${origin}${wishlistSharePath([product.id])}` : undefined;
   return (
     <a
-      href={whatsappLink(inquiryMessage(product, photoLink))}
+      href={whatsappLink(inquiryMessage(product, photoLink), whatsappBase)}
       target="_blank"
       rel="noopener noreferrer"
       className={cn(

@@ -1,11 +1,63 @@
+import { ImageOff } from "lucide-react";
 import { useState } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { formatPrice, productImageUrl, productPhotos, type Product } from "@/lib/catalog";
+import {
+  STORE,
+  formatPrice,
+  productImageUrl,
+  productPhotos,
+  type Product,
+  type StoreInfo,
+} from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 import { InStoreNotice } from "./site-chrome";
 import { ProductImage, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
+
+function GalleryThumbnail({
+  path,
+  index,
+  total,
+  active,
+  onSelect,
+}: {
+  path: string;
+  index: number;
+  total: number;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const url = productImageUrl(path);
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={`Show photo ${index + 1} of ${total}`}
+      aria-pressed={active}
+      className={cn(
+        "flex size-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border-2 bg-card focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
+        active ? "border-primary" : "border-transparent opacity-75 hover:opacity-100",
+      )}
+    >
+      {url && !failed ? (
+        <img
+          src={url}
+          alt=""
+          width={64}
+          height={64}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="size-full object-cover"
+        />
+      ) : (
+        <ImageOff className="size-4 text-muted-foreground" aria-hidden />
+      )}
+    </button>
+  );
+}
 
 function Gallery({ product }: { product: Product }) {
   const photos = productPhotos(product);
@@ -21,26 +73,14 @@ function Gallery({ product }: { product: Product }) {
       {photos.length > 1 && (
         <div className="flex gap-2 overflow-x-auto p-3" aria-label="More photos">
           {photos.map((path, i) => (
-            <button
+            <GalleryThumbnail
               key={path}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`Show photo ${i + 1} of ${photos.length}`}
-              aria-pressed={i === index}
-              className={cn(
-                "size-16 shrink-0 cursor-pointer overflow-hidden rounded-md border-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
-                i === index ? "border-primary" : "border-transparent opacity-75 hover:opacity-100",
-              )}
-            >
-              <img
-                src={productImageUrl(path) ?? undefined}
-                alt=""
-                width={64}
-                height={64}
-                loading="lazy"
-                className="size-full object-cover"
-              />
-            </button>
+              path={path}
+              index={i}
+              total={photos.length}
+              active={i === index}
+              onSelect={() => setIndex(i)}
+            />
           ))}
         </div>
       )}
@@ -53,11 +93,13 @@ export function ProductDialog({
   saved,
   onToggleWishlist,
   onClose,
+  store = STORE,
 }: {
   product: Product | null;
   saved: boolean;
   onToggleWishlist: () => void;
   onClose: () => void;
+  store?: StoreInfo;
 }) {
   return (
     <Dialog open={product !== null} onOpenChange={(open) => !open && onClose()}>
@@ -81,11 +123,12 @@ export function ProductDialog({
               <DialogDescription className="whitespace-pre-line text-base leading-relaxed text-muted-foreground">
                 {product.description || "Ask us on WhatsApp for fabric and size details."}
               </DialogDescription>
-              <InStoreNotice />
+              <InStoreNotice store={store} />
               <div className="mt-auto flex items-center gap-3 pt-2">
                 <WhatsAppInquiry
                   product={product}
                   label="Inquire / Reserve on WhatsApp"
+                  whatsappBase={store.whatsappBase}
                   className="h-12 text-base"
                 />
                 <WishlistButton

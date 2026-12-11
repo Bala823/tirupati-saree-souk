@@ -4,6 +4,7 @@ export const STORE = {
   contactName: "Jhansi Lakshmi Vatti",
   phoneDisplay: "+91 95810 40640",
   phoneHref: "tel:+919581040640",
+  whatsappNumber: "+91 95810 40640",
   whatsappBase: "https://wa.me/919581040640",
   hours: "Monday – Sunday, 9:30 AM – 9:00 PM",
   mapsHref: "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
@@ -14,6 +15,81 @@ export const STORE = {
   uniforms:
     "We also keep school and work uniforms in the store. They are not listed on this website, so message us with the school or workplace and we will tell you what is available.",
 } as const;
+
+export type StoreSettings = {
+  hours: string;
+  address: string;
+  phone: string;
+  whatsapp: string;
+};
+
+export type StoreInfo = {
+  name: string;
+  address: string;
+  contactName: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  whatsappNumber: string;
+  whatsappBase: string;
+  hours: string;
+  mapsHref: string;
+  mapEmbedSrc: string;
+  about: string;
+  uniforms: string;
+};
+
+export const DEFAULT_STORE_SETTINGS: StoreSettings = {
+  hours: STORE.hours,
+  address: STORE.address,
+  phone: STORE.phoneDisplay,
+  whatsapp: STORE.whatsappNumber,
+};
+
+/** Normalizes a phone number into a tel: link; falls back to the default store link if empty. */
+export function toPhoneHref(phone: string): string {
+  const cleaned = phone.trim().replace(/[^\d+]/g, "");
+  const digits = cleaned.replace(/\D/g, "");
+  if (digits.length === 0) return STORE.phoneHref;
+  return `tel:${cleaned.startsWith("+") ? `+${digits}` : digits}`;
+}
+
+/** Normalizes a WhatsApp number to country-prefixed digits (assumes +91 for 10-digit numbers). */
+export function toWhatsappDigits(whatsapp: string): string {
+  const digits = whatsapp.replace(/\D/g, "");
+  if (digits.length === 0) return "919581040640";
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+export function toWhatsappBase(whatsapp: string): string {
+  return `https://wa.me/${toWhatsappDigits(whatsapp)}`;
+}
+
+/** Combines saved StoreSettings with defaults to produce complete StoreInfo for the storefront. */
+export function resolveStoreInfo(settings?: Partial<StoreSettings> | null): StoreInfo {
+  const hours = settings?.hours?.trim() || STORE.hours;
+  const address = settings?.address?.trim() || STORE.address;
+  const phoneDisplay = settings?.phone?.trim() || STORE.phoneDisplay;
+  const whatsappNumber = settings?.whatsapp?.trim() || STORE.whatsappNumber;
+  const mapEmbedSrc =
+    address === STORE.address
+      ? STORE.mapEmbedSrc
+      : `https://www.google.com/maps?q=${encodeURIComponent(`${STORE.name}, ${address}`)}&z=17&output=embed`;
+
+  return {
+    name: STORE.name,
+    address,
+    contactName: STORE.contactName,
+    phoneDisplay,
+    phoneHref: toPhoneHref(phoneDisplay),
+    whatsappNumber,
+    whatsappBase: toWhatsappBase(whatsappNumber),
+    hours,
+    mapsHref: STORE.mapsHref,
+    mapEmbedSrc,
+    about: STORE.about,
+    uniforms: STORE.uniforms,
+  };
+}
 
 export const CATEGORIES = ["Sarees", "Suiting and Shirting", "Dhotis & Kurtas", "Dresses"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -36,11 +112,20 @@ export type Product = {
 /** How many photos a product can have besides its main photo. */
 export const MAX_EXTRA_PHOTOS = 4;
 
-/** Every photo of a product, main photo first. */
+/** True when an image path is empty or points to a legacy /samples/ seed placeholder. */
+export function isPlaceholderImagePath(imagePath: string | null | undefined): boolean {
+  if (!imagePath) return true;
+  const trimmed = imagePath.trim().replace(/^\/+/, "");
+  return trimmed === "" || trimmed.toLowerCase().startsWith("samples/");
+}
+
+/** Every valid uploaded photo of a product, main photo first. */
 export function productPhotos(
   product: Pick<Product, "image_path" | "extra_image_paths">,
 ): string[] {
-  return [...(product.image_path ? [product.image_path] : []), ...product.extra_image_paths];
+  return [product.image_path, ...product.extra_image_paths].filter(
+    (path): path is string => !isPlaceholderImagePath(path),
+  );
 }
 
 /** True when every word of the search text appears in the product's name, description or category. */
@@ -72,8 +157,9 @@ export function formatPrice(price: number): string {
 }
 
 export function productImageUrl(imagePath: string | null): string | null {
-  if (!imagePath) return null;
-  return `/api/product-image/${imagePath.split("/").map(encodeURIComponent).join("/")}`;
+  if (isPlaceholderImagePath(imagePath) || !imagePath) return null;
+  const normalized = imagePath.trim().replace(/^\/+/, "");
+  return `/api/product-image/${normalized.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 export function inquiryMessage(
@@ -84,8 +170,8 @@ export function inquiryMessage(
   return photoLink ? `${text}\nSee the photo and details of this item here: ${photoLink}` : text;
 }
 
-export function whatsappLink(message?: string): string {
-  return message ? `${STORE.whatsappBase}?text=${encodeURIComponent(message)}` : STORE.whatsappBase;
+export function whatsappLink(message?: string, whatsappBase: string = STORE.whatsappBase): string {
+  return message ? `${whatsappBase}?text=${encodeURIComponent(message)}` : whatsappBase;
 }
 
 export function wishlistTotal(products: Pick<Product, "price">[]): number {

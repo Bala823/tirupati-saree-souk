@@ -2,6 +2,7 @@ import { Heart, MessageCircle, Trash2 } from "lucide-react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import {
+  STORE,
   formatPrice,
   whatsappLink,
   wishlistMessage,
@@ -17,11 +18,13 @@ export function WishlistDrawer({
   onOpenChange,
   items,
   onRemove,
+  whatsappBase = STORE.whatsappBase,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: Product[];
   onRemove: (id: string) => void;
+  whatsappBase?: string;
 }) {
   // The drawer's list only renders in the browser, once the saved items are known.
   const photosLink =
@@ -78,7 +81,7 @@ export function WishlistDrawer({
                 </span>
               </div>
               <a
-                href={whatsappLink(wishlistMessage(items, photosLink))}
+                href={whatsappLink(wishlistMessage(items, photosLink), whatsappBase)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"

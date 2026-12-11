@@ -8,11 +8,13 @@ export function ProductCard({
   saved,
   onToggleWishlist,
   onOpen,
+  whatsappBase,
 }: {
   product: Product;
   saved: boolean;
   onToggleWishlist: () => void;
   onOpen: () => void;
+  whatsappBase?: string;
 }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-soft transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-ring">
@@ -47,7 +49,11 @@ export function ProductCard({
           </p>
           <StockBadge inStock={product.in_stock} />
         </div>
-        <WhatsAppInquiry product={product} className="relative z-10" />
+        <WhatsAppInquiry
+          product={product}
+          className="relative z-10"
+          {...(whatsappBase ? { whatsappBase } : {})}
+        />
       </div>
       <WishlistButton
         saved={saved}

@@ -1,14 +1,16 @@
 import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt, Store } from "lucide-react";
 
 import heroImage from "@/assets/hero.jpg";
-import { STORE, uniformsMessage, whatsappLink } from "@/lib/catalog";
+import { STORE, uniformsMessage, whatsappLink, type StoreInfo } from "@/lib/catalog";
 
 export function SiteHeader({
   wishlistCount,
   onOpenWishlist,
+  store = STORE,
 }: {
   wishlistCount: number;
   onOpenWishlist: () => void;
+  store?: StoreInfo;
 }) {
   const navLink =
     "rounded-md px-2.5 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
@@ -22,7 +24,7 @@ export function SiteHeader({
           <span aria-hidden className="mt-2 block h-0.5 w-24 rounded-full bg-gold" />
           <p className="mt-2 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <MapPin className="size-3.5 shrink-0 text-gold" aria-hidden />
-            <span className="truncate">{STORE.address}</span>
+            <span className="truncate">{store.address}</span>
           </p>
         </div>
         <nav aria-label="Main" className="-mx-2.5 flex items-center gap-1 sm:mx-0">
@@ -60,7 +62,7 @@ export function Hero() {
     <section className="relative isolate overflow-hidden">
       <img
         src={heroImage}
-        alt=""
+        alt="Traditional silk sarees and textiles displayed at Srivalli Textiles in Tirupati"
         fetchPriority="high"
         width={1792}
         height={1008}
@@ -100,7 +102,13 @@ export function Hero() {
 }
 
 /** The in-store purchase notice, with a link to reserve on WhatsApp. */
-export function InStoreNotice({ className = "" }: { className?: string }) {
+export function InStoreNotice({
+  className = "",
+  store = STORE,
+}: {
+  className?: string;
+  store?: StoreInfo;
+}) {
   return (
     <p
       className={`flex items-start gap-2.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-3 text-sm font-semibold text-foreground ${className}`}
@@ -109,7 +117,7 @@ export function InStoreNotice({ className = "" }: { className?: string }) {
       <span>
         In-store purchase only —{" "}
         <a
-          href={STORE.whatsappBase}
+          href={store.whatsappBase}
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary underline underline-offset-4 hover:text-primary/80"
@@ -123,7 +131,13 @@ export function InStoreNotice({ className = "" }: { className?: string }) {
 }
 
 /** The single place the site mentions uniforms, which are sold in store and not listed online. */
-export function UniformsInfo({ className = "" }: { className?: string }) {
+export function UniformsInfo({
+  className = "",
+  store = STORE,
+}: {
+  className?: string;
+  store?: StoreInfo;
+}) {
   return (
     <section
       aria-labelledby="uniforms-heading"
@@ -137,11 +151,11 @@ export function UniformsInfo({ className = "" }: { className?: string }) {
           <h3 id="uniforms-heading" className="text-2xl font-semibold">
             Uniforms
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{STORE.uniforms}</p>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{store.uniforms}</p>
         </div>
       </div>
       <a
-        href={whatsappLink(uniformsMessage())}
+        href={whatsappLink(uniformsMessage(), store.whatsappBase)}
         target="_blank"
         rel="noopener noreferrer"
         className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
@@ -154,7 +168,7 @@ export function UniformsInfo({ className = "" }: { className?: string }) {
 }
 
 /** Phone-only bar fixed to the bottom of the screen with one-tap WhatsApp and call buttons. */
-export function MobileContactBar() {
+export function MobileContactBar({ store = STORE }: { store?: StoreInfo }) {
   const btn =
     "inline-flex h-14 items-center justify-center gap-2 text-sm font-bold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
   return (
@@ -163,7 +177,7 @@ export function MobileContactBar() {
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-border shadow-[0_-4px_16px_rgb(0_0_0/0.12)] sm:hidden"
     >
       <a
-        href={STORE.whatsappBase}
+        href={store.whatsappBase}
         target="_blank"
         rel="noopener noreferrer"
         className={`${btn} bg-gold text-gold-foreground`}
@@ -171,7 +185,7 @@ export function MobileContactBar() {
         <MessageCircle className="size-5" aria-hidden />
         Chat on WhatsApp
       </a>
-      <a href={STORE.phoneHref} className={`${btn} bg-primary text-primary-foreground`}>
+      <a href={store.phoneHref} className={`${btn} bg-primary text-primary-foreground`}>
         <Phone className="size-5" aria-hidden />
         Call Now
       </a>
@@ -179,7 +193,7 @@ export function MobileContactBar() {
   );
 }
 
-export function ContactFooter() {
+export function ContactFooter({ store = STORE }: { store?: StoreInfo }) {
   const actionBtn =
     "inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold";
   return (
@@ -189,24 +203,24 @@ export function ContactFooter() {
         <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">Contact Us</h2>
         <section className="mt-8 max-w-3xl border-l-2 border-gold pl-5">
           <h3 className="text-2xl font-semibold">About Srivalli Textiles</h3>
-          <p className="mt-2 text-base leading-relaxed text-primary-foreground/85">{STORE.about}</p>
+          <p className="mt-2 text-base leading-relaxed text-primary-foreground/85">{store.about}</p>
         </section>
         <div className="mt-10 grid gap-10 md:grid-cols-2">
           <section>
             <h3 className="text-2xl font-semibold">Online Inquiries &amp; WhatsApp</h3>
             <p className="mt-3 text-sm leading-relaxed text-primary-foreground/85">
-              Contact {STORE.contactName} for prices, availability and more photos.
+              Contact {store.contactName} for prices, availability and more photos.
             </p>
             <a
-              href={STORE.phoneHref}
+              href={store.phoneHref}
               className="mt-4 inline-flex items-center gap-2 text-xl font-bold tabular-nums underline-offset-4 hover:underline"
             >
               <Phone className="size-5 text-gold" aria-hidden />
-              {STORE.phoneDisplay}
+              {store.phoneDisplay}
             </a>
             <div className="mt-5 flex flex-wrap gap-3">
               <a
-                href={STORE.whatsappBase}
+                href={store.whatsappBase}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${actionBtn} bg-gold text-gold-foreground hover:bg-gold/90`}
@@ -215,7 +229,7 @@ export function ContactFooter() {
                 Chat on WhatsApp
               </a>
               <a
-                href={STORE.phoneHref}
+                href={store.phoneHref}
                 className={`${actionBtn} border border-primary-foreground/50 hover:bg-primary-foreground/10`}
               >
                 <Phone className="size-4" aria-hidden />
@@ -227,14 +241,14 @@ export function ContactFooter() {
             <h3 className="text-2xl font-semibold">Offline Store Visit</h3>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <MapPin className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              Visit our store at {STORE.address}
+              Visit our store at {store.address}
             </p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              Store hours: {STORE.hours}
+              Store hours: {store.hours}
             </p>
             <a
-              href={STORE.mapsHref}
+              href={store.mapsHref}
               target="_blank"
               rel="noopener noreferrer"
               className={`${actionBtn} mt-5 bg-primary-foreground text-primary hover:bg-primary-foreground/90`}
@@ -247,7 +261,7 @@ export function ContactFooter() {
         <div className="mt-10 overflow-hidden rounded-lg border border-primary-foreground/25 bg-primary-foreground/10">
           <iframe
             title="Map showing Srivalli Textiles in Tirupati"
-            src={STORE.mapEmbedSrc}
+            src={store.mapEmbedSrc}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
@@ -255,7 +269,7 @@ export function ContactFooter() {
           />
         </div>
         <p className="mt-10 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70">
-          © {STORE.name}, Tirupati. Products are sold at our store only; this website does not take
+          © {store.name}, Tirupati. Products are sold at our store only; this website does not take
           payments.
         </p>
       </div>

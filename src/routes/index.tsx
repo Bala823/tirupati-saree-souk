@@ -28,10 +28,11 @@ import {
   filterAndSort,
   isCategory,
   isSortKey,
+  resolveStoreInfo,
   type Category,
   type SortKey,
 } from "@/lib/catalog";
-import { productsQueryOptions } from "@/lib/products.functions";
+import { productsQueryOptions, storeSettingsQueryOptions } from "@/lib/products.functions";
 import { cn } from "@/lib/utils";
 
 type StoreSearch = { category?: Category; sort?: SortKey; inStock?: boolean; q?: string };
@@ -56,7 +57,11 @@ export const Route = createFileRoute("/")({
     if (typeof q === "string" && q.trim()) out.q = q.slice(0, MAX_SEARCH_LENGTH);
     return out;
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(productsQueryOptions),
+      context.queryClient.ensureQueryData(storeSettingsQueryOptions),
+    ]),
   head: () => ({
     meta: [
       { title: "Srivalli Textiles | Sarees, Shirting, Dhotis, Kurtas & Dresses in Tirupati" },
@@ -105,6 +110,8 @@ function StoreError({ reset }: ErrorComponentProps) {
 
 function Index() {
   const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const { data: storeSettings } = useSuspenseQuery(storeSettingsQueryOptions);
+  const store = useMemo(() => resolveStoreInfo(storeSettings), [storeSettings]);
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const wishlist = useWishlist();
@@ -159,7 +166,11 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader wishlistCount={saved.length} onOpenWishlist={() => setWishlistOpen(true)} />
+      <SiteHeader
+        wishlistCount={saved.length}
+        onOpenWishlist={() => setWishlistOpen(true)}
+        store={store}
+      />
       <main>
         <Hero />
         <section id="collections" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:px-6">
@@ -167,7 +178,7 @@ function Index() {
             Our collections
           </p>
           <h2 className="mt-2 text-4xl font-bold sm:text-5xl">Browse our collection</h2>
-          <InStoreNotice className="mt-6" />
+          <InStoreNotice className="mt-6" store={store} />
 
           <div className="mt-8 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="relative">
@@ -269,27 +280,30 @@ function Index() {
                   saved={wishlist.ids.includes(p.id)}
                   onToggleWishlist={() => wishlist.toggle(p.id)}
                   onOpen={() => setOpenId(p.id)}
+                  whatsappBase={store.whatsappBase}
                 />
               ))}
             </div>
           )}
-          <UniformsInfo className="mt-14" />
+          <UniformsInfo className="mt-14" store={store} />
         </section>
       </main>
-      <ContactFooter />
-      <MobileContactBar />
+      <ContactFooter store={store} />
+      <MobileContactBar store={store} />
 
       <ProductDialog
         product={openProduct}
         saved={openProduct ? wishlist.ids.includes(openProduct.id) : false}
         onToggleWishlist={() => openProduct && wishlist.toggle(openProduct.id)}
         onClose={() => setOpenId(null)}
+        store={store}
       />
       <WishlistDrawer
         open={wishlistOpen}
         onOpenChange={setWishlistOpen}
         items={saved}
         onRemove={wishlist.remove}
+        whatsappBase={store.whatsappBase}
       />
     </div>
   );

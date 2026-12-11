@@ -1,15 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  STORE,
   filterAndSort,
   formatPrice,
   inquiryMessage,
+  isPlaceholderImagePath,
+  matchesSearch,
   parseSharedWishlist,
+  productImageUrl,
+  productPhotos,
+  resolveStoreInfo,
+  toPhoneHref,
+  toWhatsappBase,
+  toWhatsappDigits,
   whatsappLink,
   wishlistMessage,
   wishlistSharePath,
-  matchesSearch,
-  productPhotos,
   wishlistTotal,
   type Product,
 } from "@/lib/catalog";
@@ -113,10 +120,52 @@ describe("catalog rules", () => {
     expect(filterAndSort(products, { query: "saree", sort: "price-desc" }).map((p) => p.id)).toEqual(["a", "b"]);
   });
 
-  it("lists a product's photos with the main photo first", () => {
+  it("lists a product's photos with the main photo first and skips sample placeholders", () => {
     expect(
       productPhotos({ image_path: "products/main.jpg", extra_image_paths: ["products/x.jpg"] }),
     ).toEqual(["products/main.jpg", "products/x.jpg"]);
     expect(productPhotos({ image_path: null, extra_image_paths: [] })).toEqual([]);
+    expect(
+      productPhotos({
+        image_path: "samples/kanchipuram-silk-saree.jpg",
+        extra_image_paths: ["/samples/extra.jpg", "products/real.jpg"],
+      }),
+    ).toEqual(["products/real.jpg"]);
+  });
+
+  it("ignores legacy /samples/ paths when building product image URLs", () => {
+    expect(isPlaceholderImagePath(null)).toBe(true);
+    expect(isPlaceholderImagePath("samples/kanchipuram-silk-saree.jpg")).toBe(true);
+    expect(isPlaceholderImagePath("/samples/cotton-shirting.jpg")).toBe(true);
+    expect(isPlaceholderImagePath("products/abc.jpg")).toBe(false);
+    expect(productImageUrl("samples/kanchipuram-silk-saree.jpg")).toBeNull();
+    expect(productImageUrl("/samples/cotton-shirting.jpg")).toBeNull();
+    expect(productImageUrl("products/abc.jpg")).toBe("/api/product-image/products/abc.jpg");
+  });
+
+  it("resolves dynamic store settings with phone and WhatsApp formatting", () => {
+    expect(toPhoneHref("+91 95810 40640")).toBe("tel:+919581040640");
+    expect(toWhatsappDigits("98765 43210")).toBe("919876543210");
+    expect(toWhatsappBase("+91 98765 43210")).toBe("https://wa.me/919876543210");
+    expect(whatsappLink("Hi", "https://wa.me/919876543210")).toBe(
+      "https://wa.me/919876543210?text=Hi",
+    );
+
+    const updated = resolveStoreInfo({
+      hours: "Mon - Sat, 10 AM - 8 PM",
+      address: "12 MG Road, Tirupati",
+      phone: "+91 98765 43210",
+      whatsapp: "9876543210",
+    });
+    expect(updated.hours).toBe("Mon - Sat, 10 AM - 8 PM");
+    expect(updated.address).toBe("12 MG Road, Tirupati");
+    expect(updated.phoneHref).toBe("tel:+919876543210");
+    expect(updated.whatsappBase).toBe("https://wa.me/919876543210");
+    expect(updated.mapEmbedSrc).toContain(encodeURIComponent("Srivalli Textiles, 12 MG Road, Tirupati"));
+
+    const fallback = resolveStoreInfo({ hours: "  ", address: "" });
+    expect(fallback.hours).toBe(STORE.hours);
+    expect(fallback.address).toBe(STORE.address);
+    expect(fallback.mapEmbedSrc).toBe(STORE.mapEmbedSrc);
   });
 });
