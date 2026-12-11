@@ -5,6 +5,7 @@ export const STORE = {
   phoneDisplay: "+91 95810 40640",
   phoneHref: "tel:+919581040640",
   whatsappBase: "https://wa.me/919581040640",
+  hours: "Monday – Sunday, 9:30 AM – 9:00 PM",
   mapsHref:
     "https://maps.app.goo.gl/4ezpUJGfuN2zbZACA",
 } as const;

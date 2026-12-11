@@ -1,6 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatPrice, type Product } from "@/lib/catalog";
 
+import { InStoreNotice } from "./site-chrome";
 import { ProductImage, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
 
 export function ProductDialog({
@@ -36,9 +37,7 @@ export function ProductDialog({
               <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
                 {product.description || "Ask us on WhatsApp for fabric and size details."}
               </DialogDescription>
-              <p className="border-l-2 border-gold pl-3 text-sm text-muted-foreground">
-                Prices are for reference. Purchases are made at our Tirupati store.
-              </p>
+              <InStoreNotice />
               <div className="mt-auto flex items-center gap-3 pt-2">
                 <WhatsAppInquiry product={product} />
                 <WishlistButton

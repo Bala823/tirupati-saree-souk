@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { ProductCard } from "@/components/store/product-card";
 import { ProductDialog } from "@/components/store/product-dialog";
-import { ContactFooter, Hero, SiteHeader } from "@/components/store/site-chrome";
+import { ContactFooter, Hero, InStoreNotice, SiteHeader } from "@/components/store/site-chrome";
 import { WishlistDrawer } from "@/components/store/wishlist-drawer";
 import {
   Select,
@@ -53,7 +53,10 @@ export const Route = createFileRoute("/")({
         content:
           "Browse sarees, suiting, shirting and dresses from Srivalli Textiles, Tirupati. Save favourites, inquire on WhatsApp and visit our store on Yadava Street, Varadaraja Nagar. All uniforms available in store.",
       },
-      { property: "og:title", content: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati" },
+      {
+        property: "og:title",
+        content: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati",
+      },
       {
         property: "og:description",
         content:
@@ -137,6 +140,7 @@ function Index() {
             Our collections
           </p>
           <h2 className="mt-2 text-4xl font-bold sm:text-5xl">Browse our collection</h2>
+          <InStoreNotice className="mt-6" />
 
           <div className="mt-8 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
             <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-2">

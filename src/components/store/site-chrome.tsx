@@ -1,5 +1,4 @@
-import { Link } from "@tanstack/react-router";
-import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt } from "lucide-react";
+import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt, Store } from "lucide-react";
 
 import heroImage from "@/assets/hero.jpg";
 import { STORE } from "@/lib/catalog";
@@ -37,13 +36,15 @@ export function SiteHeader({
           >
             <Heart className="size-4" aria-hidden />
             Wishlist
-            <span
-              data-testid="wishlist-count"
-              aria-label={`${wishlistCount} saved items`}
-              className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 tabular-nums text-primary-foreground"
-            >
-              {wishlistCount}
-            </span>
+            {wishlistCount > 0 && (
+              <span
+                data-testid="wishlist-count"
+                aria-label={`${wishlistCount} saved items`}
+                className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-5 tabular-nums text-primary-foreground"
+              >
+                {wishlistCount}
+              </span>
+            )}
           </button>
           <a href="#contact" className={navLink}>
             Contact Us
@@ -75,8 +76,8 @@ export function Hero() {
           Traditional weaves for <span className="italic text-gold">every occasion</span>
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-background/85 sm:text-lg">
-          Festive silk sarees, fine suiting and shirting, dresses and more. Browse here, save what you
-          love, and see it in person at our store.
+          Festive silk sarees, fine suiting and shirting, dresses and more. Browse here, save what
+          you love, and see it in person at our store.
         </p>
         <p className="mt-5 inline-flex max-w-full items-center gap-2 rounded-md border border-gold/70 bg-foreground/50 px-4 py-2.5 text-sm font-semibold text-background">
           <Shirt className="size-4 shrink-0 text-gold" aria-hidden />
@@ -99,6 +100,29 @@ export function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+/** The in-store purchase notice, with a link to reserve on WhatsApp. */
+export function InStoreNotice({ className = "" }: { className?: string }) {
+  return (
+    <p
+      className={`flex items-start gap-2.5 rounded-md border border-gold/60 bg-gold/10 px-4 py-3 text-sm font-semibold text-foreground ${className}`}
+    >
+      <Store className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+      <span>
+        In-store purchase only —{" "}
+        <a
+          href={STORE.whatsappBase}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary underline underline-offset-4 hover:text-primary/80"
+        >
+          contact us on WhatsApp
+        </a>{" "}
+        to reserve.
+      </span>
+    </p>
   );
 }
 
@@ -154,7 +178,7 @@ export function ContactFooter() {
             </p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              Store hours: to be updated soon. Please call before visiting.
+              Store hours: {STORE.hours}
             </p>
             <a
               href={STORE.mapsHref}
@@ -167,15 +191,10 @@ export function ContactFooter() {
             </a>
           </section>
         </div>
-        <div className="mt-14 flex flex-col gap-2 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {STORE.name}, Tirupati. Products are sold at our store only; this website does not
-            take payments.
-          </p>
-          <Link to="/admin" className="shrink-0 text-sm font-bold text-primary-foreground underline underline-offset-4 hover:text-gold">
-            Admin Login
-          </Link>
-        </div>
+        <p className="mt-14 border-t border-primary-foreground/20 pt-6 text-xs text-primary-foreground/70">
+          © {STORE.name}, Tirupati. Products are sold at our store only; this website does not take
+          payments.
+        </p>
       </div>
     </footer>
   );
