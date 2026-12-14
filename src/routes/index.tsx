@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 
 import { ProductCard } from "@/components/store/product-card";
 import { ProductDialog } from "@/components/store/product-dialog";
-import { ContactFooter, Hero, SiteHeader } from "@/components/store/site-chrome";
+import { ContactFooter, Hero, SiteHeader, StoreInfoBar } from "@/components/store/site-chrome";
 import { WishlistDrawer } from "@/components/store/wishlist-drawer";
 import {
   Select,
@@ -16,14 +17,20 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useWishlist } from "@/hooks/use-wishlist";
 import {
+  bestSellerIds,
   CATEGORIES,
   filterAndSort,
   isCategory,
   isSortKey,
+  STORE,
   type Category,
   type SortKey,
 } from "@/lib/catalog";
-import { productsQueryOptions } from "@/lib/products.functions";
+import {
+  categoriesQueryOptions,
+  getSiteOrigin,
+  productsQueryOptions,
+} from "@/lib/products.functions";
 import { cn } from "@/lib/utils";
 
 type StoreSearch = { category?: Category; sort?: SortKey; inStock?: boolean };
@@ -44,7 +51,14 @@ export const Route = createFileRoute("/")({
     if (s["inStock"] === true || s["inStock"] === "true") out.inStock = true;
     return out;
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQueryOptions),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(productsQueryOptions),
+      context.queryClient.ensureQueryData(categoriesQueryOptions),
+    ]);
+    const origin = await getSiteOrigin();
+    return { origin };
+  },
   head: () => ({
     meta: [
       { title: "Srivalli Textiles | Sarees, Suiting, Shirting & Dresses in Tirupati" },
@@ -90,11 +104,16 @@ function StoreError({ reset }: ErrorComponentProps) {
 
 function Index() {
   const { data: products } = useSuspenseQuery(productsQueryOptions);
+  const { data: categories } = useSuspenseQuery(categoriesQueryOptions);
+  const { origin } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const wishlist = useWishlist();
   const [openId, setOpenId] = useState<string | null>(null);
   const [wishlistOpen, setWishlistOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   const visible = useMemo(
     () =>
@@ -102,13 +121,19 @@ function Index() {
         category: search.category,
         sort: search.sort,
         inStockOnly: search.inStock === true,
+        search: query,
+        minPrice: minPrice.trim() === "" ? undefined : Number(minPrice),
+        maxPrice: maxPrice.trim() === "" ? undefined : Number(maxPrice),
       }),
-    [products, search.category, search.sort, search.inStock],
+    [products, search.category, search.sort, search.inStock, query, minPrice, maxPrice],
   );
   const saved = useMemo(
     () => products.filter((p) => wishlist.ids.includes(p.id)),
     [products, wishlist.ids],
   );
+  // Best sellers are picked from the whole catalog (by inquiry count), not the filtered view,
+  // so the badge is stable no matter which category/search is active.
+  const bestSellers = useMemo(() => bestSellerIds(products), [products]);
   const openProduct = products.find((p) => p.id === openId) ?? null;
 
   const setSearch = (patch: { category?: Category | null; sort?: SortKey; inStock?: boolean }) => {
@@ -122,14 +147,44 @@ function Index() {
     void navigate({ to: ".", search: next, resetScroll: false, replace: true });
   };
 
+  // Tabs follow the admin-managed category list, plus any category still used by a
+  // product but missing from the list, so no product is left without a tab.
+  const tabCategories = useMemo(() => {
+    const base = categories.length > 0 ? categories : [...CATEGORIES];
+    const extras = products.map((p) => p.category).filter((c) => !base.includes(c));
+    return [...base, ...new Set(extras)];
+  }, [categories, products]);
   const tabs: { label: string; value: Category | null }[] = [
     { label: "All", value: null },
-    ...CATEGORIES.map((c) => ({ label: c, value: c })),
+    ...tabCategories.map((c) => ({ label: c, value: c })),
   ];
+
+  // Local-business structured data so the shop can appear in Google with address, phone and hours.
+  const storeLd = {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "@id": origin,
+    name: STORE.name,
+    url: origin,
+    telephone: STORE.phoneE164,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: STORE.streetAddress,
+      addressLocality: STORE.city,
+      addressRegion: STORE.region,
+      postalCode: STORE.postalCode,
+      addressCountry: "IN",
+    },
+    openingHours: `Mo-Su ${String(STORE.openHour).padStart(2, "0")}:00-${String(STORE.closeHour).padStart(2, "0")}:00`,
+    hasMap: STORE.mapsHref,
+    areaServed: STORE.city,
+  };
 
   return (
     <div className="min-h-screen bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeLd) }} />
       <SiteHeader wishlistCount={saved.length} onOpenWishlist={() => setWishlistOpen(true)} />
+      <StoreInfoBar />
       <main>
         <Hero />
         <section id="collections" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-14 sm:px-6">
@@ -138,7 +193,32 @@ function Index() {
           </p>
           <h2 className="mt-2 text-4xl font-bold sm:text-5xl">Browse our collection</h2>
 
-          <div className="mt-8 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative mt-8 max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search products by name…"
+              aria-label="Search products"
+              className="h-11 w-full rounded-full border border-border bg-card pl-11 pr-11 text-sm shadow-sm focus-visible:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            )}
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between">
             <div role="tablist" aria-label="Categories" className="flex flex-wrap gap-2">
               {tabs.map((t) => {
                 const active = (search.category ?? null) === t.value;
@@ -162,6 +242,30 @@ function Index() {
               })}
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="flex items-center gap-2 text-sm">
+                <span className="font-medium text-muted-foreground">Price ₹</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={minPrice}
+                  onChange={(e) => setMinPrice(e.target.value)}
+                  placeholder="Min"
+                  aria-label="Minimum price"
+                  className="h-10 w-20 rounded-md border border-border bg-card px-2 tabular-nums focus-visible:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                />
+                <span className="text-muted-foreground">–</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={maxPrice}
+                  onChange={(e) => setMaxPrice(e.target.value)}
+                  placeholder="Max"
+                  aria-label="Maximum price"
+                  className="h-10 w-20 rounded-md border border-border bg-card px-2 tabular-nums focus-visible:border-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </div>
               <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
                 <Switch
                   checked={search.inStock === true}
@@ -189,9 +293,13 @@ function Index() {
 
           {visible.length === 0 ? (
             <div className="py-20 text-center">
-              <p className="font-display text-2xl font-semibold">No products to show here yet</p>
+              <p className="font-display text-2xl font-semibold">
+                {query ? `No products match "${query}"` : "No products to show here yet"}
+              </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                Try another category, or message us on WhatsApp to ask what's new in store.
+                {query
+                  ? "Try a different spelling or fewer words, or clear the search."
+                  : "Try another category, or message us on WhatsApp to ask what's new in store."}
               </p>
             </div>
           ) : (
@@ -201,6 +309,7 @@ function Index() {
                   key={p.id}
                   product={p}
                   saved={wishlist.ids.includes(p.id)}
+                  bestSeller={bestSellers.has(p.id)}
                   onToggleWishlist={() => wishlist.toggle(p.id)}
                   onOpen={() => setOpenId(p.id)}
                 />

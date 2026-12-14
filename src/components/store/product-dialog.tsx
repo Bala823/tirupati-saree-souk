@@ -1,7 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatPrice, type Product } from "@/lib/catalog";
 
-import { ProductImage, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
+import { ProductGallery, ShareLinkButton, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
 
 export function ProductDialog({
   product,
@@ -19,7 +19,7 @@ export function ProductDialog({
       <DialogContent className="max-h-[92vh] max-w-3xl gap-0 overflow-y-auto p-0">
         {product && (
           <div className="grid sm:grid-cols-2">
-            <ProductImage product={product} eager className="sm:h-full" />
+            <ProductGallery product={product} className="sm:h-full" />
             <div className="flex flex-col gap-4 p-6">
               <span className="text-xs font-semibold uppercase tracking-widest text-gold-foreground/70">
                 {product.category}
@@ -39,14 +39,17 @@ export function ProductDialog({
               <p className="border-l-2 border-gold pl-3 text-sm text-muted-foreground">
                 Prices are for reference. Purchases are made at our Tirupati store.
               </p>
-              <div className="mt-auto flex items-center gap-3 pt-2">
-                <WhatsAppInquiry product={product} />
-                <WishlistButton
-                  saved={saved}
-                  onToggle={onToggleWishlist}
-                  name={product.name}
-                  className="shrink-0"
-                />
+              <div className="mt-auto flex flex-col gap-3 pt-2">
+                <div className="flex items-center gap-3">
+                  <WhatsAppInquiry product={product} />
+                  <WishlistButton
+                    saved={saved}
+                    onToggle={onToggleWishlist}
+                    name={product.name}
+                    className="shrink-0"
+                  />
+                </div>
+                <ShareLinkButton productId={product.id} className="w-full" />
               </div>
             </div>
           </div>

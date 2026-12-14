@@ -1,86 +1,99 @@
 # Deploying to Vercel
 
-This app runs on Vercel with **no change to the Lovable workflow and no loss of features**.
-You keep editing in Lovable; commits still sync to Lovable and to GitHub. Vercel simply
-builds the same repo for its own runtime.
+This app is a standalone TanStack Start application. No Supabase, no Lovable — the backend
+is **Neon Postgres + Drizzle + Better Auth**, images are stored in Postgres, and transactional
+email goes through **Resend**. All free-tier.
 
-## Why this works with almost no code change
+## Services you need (all free)
 
-- **Database / storage** — unchanged. It stays the same Supabase instance (hosted on
-  Lovable Cloud). Vercel reaches it over HTTPS exactly like Cloudflare does. Only the
-  connection values have to exist as Vercel environment variables.
-- **Server** — unchanged code. `src/server.ts` is a Web-standard `fetch` handler. The only
-  switch is the build *target*: Lovable builds for Cloudflare Workers; on Vercel we flip
-  Nitro's preset to `vercel`. That flip lives in `vercel.json` (`build.env.NITRO_PRESET`),
-  so it only applies to Vercel builds — Lovable's Cloudflare build is left completely alone.
-- **Auth** — unchanged code. Supabase Auth is HTTP. The only setup step is adding the Vercel
-  domain to Supabase's allowed redirect URLs (signup-confirm and password-reset links are
-  built from the current origin).
-
-## What was added to the repo
-
-- `vercel.json` — tells Vercel to build with `vite build` and sets `NITRO_PRESET=vercel`
-  so Nitro emits Vercel output instead of Cloudflare Worker output.
-- `.env.example` — the exact environment variables a non-Lovable host must provide.
-- `.gitignore` — ignores the local `.vercel` folder.
-
-No application code, Supabase migrations, or Lovable-managed/generated files were touched.
-
-## One-time setup
-
-### 1. Environment variables (Vercel -> Project -> Settings -> Environment Variables)
-
-Set these for the **Production** (and Preview, if you want preview deploys) environments:
-
-| Variable | Value | Notes |
+| Service | Used for | Free tier |
 | --- | --- | --- |
-| `SUPABASE_URL` | `https://c--7e6ed2cb-3215-45b7-b62c-96b904d9f4b4-prod.lovable.cloud` | server |
-| `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_-vro4Hj__K26MRnZlWrWTQ_uyali1Cl` | server |
-| `SUPABASE_SERVICE_ROLE_KEY` | *(secret — see below)* | **required** for product photos |
-| `VITE_SUPABASE_URL` | same as `SUPABASE_URL` | build-time (client bundle) |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | same as `SUPABASE_PUBLISHABLE_KEY` | build-time (client bundle) |
+| [Neon](https://neon.tech) | Postgres database (products, images, auth tables) | Yes |
+| [Resend](https://resend.com) | Password-reset / email-confirm emails | Yes |
+| [Vercel](https://vercel.com) | Hosting the app | Yes (Hobby) |
 
-`NITRO_PRESET=vercel` is already set via `vercel.json`, so you do **not** add it here.
+## 1. Local development (no setup, no database needed)
 
-**Getting the service role key:** it is a Lovable-managed secret and is intentionally not in
-the repo. Find it in the Supabase/Lovable Cloud dashboard under
-**Project Settings -> API -> `service_role` key** (or ask Lovable to reveal the backend secret).
-Treat it like a password — it bypasses row-level security and must never ship to the browser.
+```sh
+bun install
+bun run dev        # opens http://localhost:3000
+```
 
-### 2. Supabase Auth redirect URLs
+Local dev uses a built-in database (PGlite) that **creates and seeds itself automatically** on
+first run — you do **not** need Neon, `db:push`, or any connection string to develop locally.
+The single admin account is created automatically from `ADMIN_EMAILS` + `ADMIN_PASSWORD`
+(set them in `.env`; see `.env.example`). Open `/auth` and sign in with those credentials.
 
-In the Supabase/Lovable Cloud dashboard: **Authentication -> URL Configuration**.
+## 2. Create the production database (Neon)
 
-- Set **Site URL** to your Vercel URL, e.g. `https://your-app.vercel.app`.
-- Add to **Redirect URLs** (keep the existing Lovable entries too):
-  - `https://your-app.vercel.app/auth`
-  - `https://your-app.vercel.app/reset-password`
-  - (plus your custom domain variants once you add one)
+1. Create a Neon project. Copy the **Pooled** connection string (the host contains `-pooler`).
+2. That's all you do by hand — you do **not** run `db:push` yourself. The Vercel build runs
+   `bun run db:migrate` automatically (see step 3), which creates every table and column on Neon.
+   It is **additive and safe**: it never drops a table or column, so existing products and photos
+   are always preserved, and it is safe to run on every deploy.
 
-Without this, admin signup-confirmation and password-reset email links are rejected.
+## 3. Configure auth + email (local `.env`)
 
-### 3. Import the project into Vercel
+```sh
+DATABASE_URL=""                       # leave EMPTY for local dev (uses built-in PGlite)
+BETTER_AUTH_SECRET="<openssl rand -base64 32>"
+BETTER_AUTH_URL="http://localhost:3000"
+ADMIN_EMAILS="you@example.com"        # the one admin email (REQUIRED)
+ADMIN_PASSWORD="choose-a-strong-one"  # the admin's password (REQUIRED to create the account)
+RESEND_API_KEY="re_..."               # optional locally; reset links print to the console if unset
+EMAIL_FROM="Srivalli Textiles <onboarding@resend.dev>"
+```
 
-1. In Vercel, **Add New -> Project** and import this Git repository.
-2. Framework preset: **Other** (`vercel.json` already defines the build).
-3. Confirm the environment variables from step 1 are set.
-4. Deploy.
+(See `.env.example` for every option.)
 
-Vercel auto-detects the `bun.lock` and installs with Bun; the build runs `vite build`, Nitro
-produces Vercel output, and the serverless function serves SSR, the server functions, and the
-`/api/product-image/*` route.
+## 4. Deploy to Vercel
 
-## After deploying — verify every feature
+1. Push this branch to GitHub and **Import** the repo in Vercel. Framework preset: **Other**
+   (`vercel.json` defines the build and sets `NITRO_PRESET=vercel`).
+2. Add the Environment Variables (Production, and Preview if you use it). **Add them before the
+   first deploy** — the build uses `DATABASE_URL` to migrate the database.
 
-- Storefront loads products, category tabs, sort, and "In Stock Only" filter.
-- Product images load (confirms `SUPABASE_SERVICE_ROLE_KEY` + the image route work).
-- Wishlist add/remove and "Share Wishlist on WhatsApp" link.
-- WhatsApp "Inquire" links open with the pre-filled message.
-- `/auth` sign-in -> `/admin`: add/edit/delete product, inline price edit, stock toggle.
-- Password is asked again when you leave and return to `/admin`.
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | your Neon **pooled** connection string |
+   | `BETTER_AUTH_SECRET` | a long random string (`openssl rand -base64 32`) |
+   | `BETTER_AUTH_URL` | your deployed URL, e.g. `https://your-app.vercel.app` |
+   | `ADMIN_EMAILS` | the one admin email |
+   | `ADMIN_PASSWORD` | the admin's password |
+   | `RESEND_API_KEY` | your Resend API key |
+   | `EMAIL_FROM` | verified sender, or `Srivalli Textiles <onboarding@resend.dev>` |
+
+   `NITRO_PRESET=vercel` is already set by `vercel.json`, so you don't add it here.
+
+3. Deploy. The build **auto-migrates the database** (`bun run db:migrate`), then builds the app;
+   Nitro detects Vercel and emits serverless output automatically. No manual database step.
+4. After the first deploy, set `BETTER_AUTH_URL` to the real domain (and redeploy) so sign-in and
+   email links point to the right place. If you add a custom domain later, update it again.
+
+> Email note: with no custom domain, Resend's `onboarding@resend.dev` sender can only email the
+> Resend account owner's address — which is fine here since the only recipient is the admin.
+> To email any address, verify a domain in Resend and set `EMAIL_FROM` to an address on it.
+
+## 5. Verify every feature after deploy
+
+- Storefront: products, category tabs, sort, **search**, **price range filter**, "In Stock Only".
+- Product images load (served from Postgres via `/api/product-image/*`); **tap-to-zoom** works.
+- Badges show correctly: **New**, **Featured**, and auto **Best Seller** (after some WhatsApp taps).
+- Each product has its own page (`/product/<id>`) with a **Share** button and **"You may also like"**.
+- Store **info bar** shows open/closed + hours; WhatsApp "Inquire" links pre-fill the message.
+- `/auth` sign-in -> `/admin`: add/edit/delete, inline price, stock toggle, **multi-photo upload**,
+  **reorder/choose cover**, **draft/publish (hide)**, **duplicate**, **admin search**, inquiry counts.
+- You stay signed in to `/admin` until you press **Logout** (switching to the live store and back
+  does not sign you out).
+- Forgot-password email arrives and the reset link works.
+- "Add to Home Screen" is offered on mobile (PWA), and Google's Rich Results Test recognises the
+  product/store data.
 
 ## Notes
 
-- Keep editing in Lovable as before. New commits from Lovable trigger fresh Vercel builds.
-- If you ever leave Lovable entirely, migrate the Supabase project to a standalone Supabase
-  account and repoint the same env vars — no app code changes required.
+- **Database migrations are automatic.** The build runs `bun run db:migrate`, which applies the
+  schema in `src/db/ddl.ts` additively (never dropping anything). You do not run `db:push` by hand.
+  `db:push` / `db:generate` remain available if you ever want manual control.
+- **Store hours**: set the real opening hours in `STORE` (`src/lib/catalog.ts`, `openHour` /
+  `closeHour` / `hoursText`) — they drive the open/closed bar, the footer and Google data.
+- Nothing depends on Lovable or Supabase anymore. The whole backend is infrastructure you own.

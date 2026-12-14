@@ -15,6 +15,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiProductImageSplatRouteImport } from './routes/api/product-image.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -46,6 +48,16 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ProductIdRoute = ProductIdRouteImport.update({
+  id: '/product/$id',
+  path: '/product/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiProductImageSplatRoute = ApiProductImageSplatRouteImport.update({
   id: '/api/product-image/$',
   path: '/api/product-image/$',
@@ -58,6 +70,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/product-image/$': typeof ApiProductImageSplatRoute
 }
 export interface FileRoutesByTo {
@@ -66,6 +80,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/product-image/$': typeof ApiProductImageSplatRoute
 }
 export interface FileRoutesById {
@@ -76,6 +92,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/wishlist': typeof WishlistRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/product/$id': typeof ProductIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/product-image/$': typeof ApiProductImageSplatRoute
 }
 export interface FileRouteTypes {
@@ -86,6 +104,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/wishlist'
     | '/admin'
+    | '/product/$id'
+    | '/api/auth/$'
     | '/api/product-image/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -94,6 +114,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/wishlist'
     | '/admin'
+    | '/product/$id'
+    | '/api/auth/$'
     | '/api/product-image/$'
   id:
     | '__root__'
@@ -103,6 +125,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/wishlist'
     | '/_authenticated/admin'
+    | '/product/$id'
+    | '/api/auth/$'
     | '/api/product-image/$'
   fileRoutesById: FileRoutesById
 }
@@ -112,6 +136,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   WishlistRoute: typeof WishlistRoute
+  ProductIdRoute: typeof ProductIdRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiProductImageSplatRoute: typeof ApiProductImageSplatRoute
 }
 
@@ -159,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/product/$id': {
+      id: '/product/$id'
+      path: '/product/$id'
+      fullPath: '/product/$id'
+      preLoaderRoute: typeof ProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/product-image/$': {
       id: '/api/product-image/$'
       path: '/api/product-image/$'
@@ -186,6 +226,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   WishlistRoute: WishlistRoute,
+  ProductIdRoute: ProductIdRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiProductImageSplatRoute: ApiProductImageSplatRoute,
 }
 export const routeTree = rootRouteImport

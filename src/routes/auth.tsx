@@ -6,8 +6,7 @@ import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { clearAdminUnlock, markAdminUnlocked } from "@/lib/admin-lock";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -24,7 +23,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "forgot";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -34,13 +33,12 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  // Opening the login page always starts from signed out, so the password is asked every time.
+  // If already signed in, skip the login form and go straight to the admin area.
   useEffect(() => {
-    clearAdminUnlock();
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void supabase.auth.signOut({ scope: "local" });
+    void authClient.getSession().then(({ data }) => {
+      if (data?.user) void navigate({ to: "/admin", replace: true });
     });
-  }, []);
+  }, [navigate]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,27 +46,15 @@ function AuthPage() {
     setNotice(null);
     try {
       if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        markAdminUnlocked();
+        const { error } = await authClient.signIn.email({ email, password });
+        if (error) throw new Error(error.message);
         await navigate({ to: "/admin", replace: true });
-      } else if (mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth` },
-        });
-        if (error) throw error;
-        if (data.session) {
-          markAdminUnlocked();
-          await navigate({ to: "/admin", replace: true });
-        }
-        else setNotice("Check your email and open the confirmation link, then sign in here.");
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
+        const { error } = await authClient.requestPasswordReset({
+          email,
+          redirectTo: "/reset-password",
         });
-        if (error) throw error;
+        if (error) throw new Error(error.message);
         setNotice("If that email has an account, a password reset link is on its way.");
       }
     } catch (err) {
@@ -80,12 +66,10 @@ function AuthPage() {
 
   const titles: Record<Mode, string> = {
     signin: "Admin Login",
-    signup: "Create admin account",
     forgot: "Reset password",
   };
   const actions: Record<Mode, string> = {
     signin: "Sign in",
-    signup: "Create account",
     forgot: "Send reset link",
   };
 
@@ -96,11 +80,9 @@ function AuthPage() {
         <div className="mt-8 rounded-lg border border-border bg-card p-6 shadow-soft">
           <h1 className="text-2xl font-semibold">{titles[mode]}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "signup"
-              ? "Only the store's admin email gets access to manage products."
-              : mode === "forgot"
-                ? "Enter the admin email to receive a reset link."
-                : "For store staff only."}
+            {mode === "forgot"
+              ? "Enter the admin email to receive a reset link."
+              : "For store staff only."}
           </p>
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
@@ -119,7 +101,7 @@ function AuthPage() {
                 <Label htmlFor="password">Password</Label>
                 <PasswordInput
                   id="password"
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  autoComplete="current-password"
                   required
                   minLength={8}
                   value={password}
@@ -143,14 +125,9 @@ function AuthPage() {
               </button>
             )}
             {mode === "signin" && (
-              <>
-                <button type="button" className="cursor-pointer text-left text-primary hover:underline" onClick={() => { setMode("forgot"); setNotice(null); }}>
-                  Forgot password?
-                </button>
-                <button type="button" className="cursor-pointer text-left text-primary hover:underline" onClick={() => { setMode("signup"); setNotice(null); }}>
-                  First time? Create the admin account
-                </button>
-              </>
+              <button type="button" className="cursor-pointer text-left text-primary hover:underline" onClick={() => { setMode("forgot"); setNotice(null); }}>
+                Forgot password?
+              </button>
             )}
           </div>
         </div>

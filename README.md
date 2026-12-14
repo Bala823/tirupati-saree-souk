@@ -80,7 +80,7 @@ Authentication & Security:
 
 Protect /admin behind authenticated login (email & password) so unauthenticated visitors cannot access admin controls or modify database records.
 
-Configure database Row-Level Security (RLS) so public users can only SELECT (read) products, while only the authenticated admin can INSERT, UPDATE, or DELETE products and upload product images.
+Enforce access on the server: public visitors can only read products, while only an authenticated admin (an email in the `ADMIN_EMAILS` allowlist) can create, update, or delete products and upload product images. All writes go through server functions that verify the admin session; the browser never has database access.
 
   
 
@@ -102,25 +102,26 @@ Logout Button and a "View Live Store" link.
 
 Seed the database with 6 realistic sample items (2 in Sarees, 2 in Shirting, 2 in Clothing) with realistic Indian Rupee pricing and fabric descriptions so the storefront looks complete immediately upon first launch, ready for the admin to replace with real inventory.
 
-This project was built with [Lovable](https://lovable.dev).
+## Tech stack
 
-**Live app**: https://tirupati-saree-souk.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a6265664-8a81-5e14-aaac-7793f6342a7c).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Standalone [TanStack Start](https://tanstack.com/start) app (React 19, SSR via Nitro), deployed on
+[Vercel](https://vercel.com). Backend is self-owned: **Neon Postgres** via **Drizzle ORM**,
+**Better Auth** for the admin login, product images stored in Postgres, and **Resend** for email.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need [Bun](https://bun.sh).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+cp .env.example .env     # then fill in DATABASE_URL, BETTER_AUTH_SECRET, ADMIN_EMAILS, ...
+bun run db:push          # create the database tables
+bun run db:seed          # add 6 sample products
+bun run dev
 ```
+
+Useful scripts: `bun run typecheck`, `bun run test`, `bun run build`, `bun run db:studio`.
+
+## Deployment
+
+See [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md) for the full Vercel + Neon + Resend setup.

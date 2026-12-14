@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Clock, Heart, MapPin, MessageCircle, Navigation, Phone, Shirt } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import heroImage from "@/assets/hero.jpg";
-import { STORE } from "@/lib/catalog";
+import { STORE, isStoreOpen } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader({
   wishlistCount,
@@ -51,6 +53,52 @@ export function SiteHeader({
         </nav>
       </div>
     </header>
+  );
+}
+
+/** Slim bar: live open/closed status (India time), hours, tap-to-call and directions. */
+export function StoreInfoBar() {
+  // Compute open/closed only after mount so the server and browser never disagree (no flicker),
+  // and refresh every minute so the badge flips at opening/closing time.
+  const [open, setOpen] = useState<boolean | null>(null);
+  useEffect(() => {
+    const tick = () => setOpen(isStoreOpen());
+    tick();
+    const t = setInterval(tick, 60_000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <div className="border-b border-border bg-card">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1.5 px-4 py-2 text-xs sm:px-6 sm:text-sm">
+        {open !== null && (
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <span className={cn("size-2 rounded-full", open ? "bg-success" : "bg-soldout")} aria-hidden />
+            <span className={open ? "text-success" : "text-soldout"}>{open ? "Open now" : "Closed now"}</span>
+          </span>
+        )}
+        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+          <Clock className="size-3.5 shrink-0 text-gold" aria-hidden />
+          {STORE.hoursText}
+        </span>
+        <a
+          href={STORE.phoneHref}
+          className="inline-flex items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary"
+        >
+          <Phone className="size-3.5 shrink-0 text-gold" aria-hidden />
+          {STORE.phoneDisplay}
+        </a>
+        <a
+          href={STORE.mapsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 font-medium text-foreground transition-colors hover:text-primary"
+        >
+          <Navigation className="size-3.5 shrink-0 text-gold" aria-hidden />
+          Directions
+        </a>
+      </div>
+    </div>
   );
 }
 
@@ -154,7 +202,7 @@ export function ContactFooter() {
             </p>
             <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-primary-foreground/85">
               <Clock className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden />
-              Store hours: to be updated soon. Please call before visiting.
+              {STORE.hoursText}. Please call before visiting.
             </p>
             <a
               href={STORE.mapsHref}

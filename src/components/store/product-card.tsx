@@ -1,15 +1,19 @@
-import { formatPrice, type Product } from "@/lib/catalog";
+import { Award, Sparkles } from "lucide-react";
+
+import { formatPrice, isNewProduct, type Product } from "@/lib/catalog";
 
 import { ProductImage, StockBadge, WhatsAppInquiry, WishlistButton } from "./product-bits";
 
 export function ProductCard({
   product,
   saved,
+  bestSeller,
   onToggleWishlist,
   onOpen,
 }: {
   product: Product;
   saved: boolean;
+  bestSeller?: boolean;
   onToggleWishlist: () => void;
   onOpen: () => void;
 }) {
@@ -27,9 +31,28 @@ export function ProductCard({
             className="transition-transform duration-500 group-hover:scale-[1.03]"
           />
         </button>
-        <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
-          {product.category}
-        </span>
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
+          <span className="rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary">
+            {product.category}
+          </span>
+          {bestSeller && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold-foreground shadow-sm">
+              <Award className="size-3" aria-hidden />
+              Best Seller
+            </span>
+          )}
+          {product.featured && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground shadow-sm">
+              <Sparkles className="size-3" aria-hidden />
+              Featured
+            </span>
+          )}
+          {isNewProduct(product.created_at) && (
+            <span className="rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white shadow-sm">
+              New
+            </span>
+          )}
+        </div>
         <WishlistButton
           saved={saved}
           onToggle={onToggleWishlist}

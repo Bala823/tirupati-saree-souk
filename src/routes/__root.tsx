@@ -11,10 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { clearAdminUnlock, isAdminUnlocked, pageEndsAdminSignIn } from "@/lib/admin-lock";
 
 function NotFoundComponent() {
   return (
@@ -41,9 +38,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -99,6 +93,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#7a1e1e" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-title", content: "Srivalli" },
     ],
     links: [
       {
@@ -106,6 +103,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
@@ -136,27 +135,30 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const router = useRouter();
 
+  // Register the service worker so the store is installable and works on slow networks.
+  // Only in production: in dev the chunk URLs change on every restart, so a caching
+  // service worker would serve a stale app shell and leave pages blank. In dev we also
+  // proactively remove any SW/caches a previous build left behind.
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
-  }, [router, queryClient]);
-
-  // Leaving the admin area signs the admin out, so coming back asks for the password again.
-  useEffect(() => {
-    const lockIfLeft = () => {
-      if (!isAdminUnlocked() || !pageEndsAdminSignIn(router.state.location.pathname)) return;
-      clearAdminUnlock();
-      void supabase.auth.signOut({ scope: "local" });
-    };
-    lockIfLeft();
-    return router.subscribe("onResolved", lockIfLeft);
-  }, [router]);
+    if (!("serviceWorker" in navigator)) return;
+    if (import.meta.env.PROD) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Registration is a progressive enhancement; ignore failures.
+      });
+    } else {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => void r.unregister()))
+        .catch(() => {});
+      if ("caches" in window) {
+        void caches
+          .keys()
+          .then((keys) => keys.forEach((k) => void caches.delete(k)))
+          .catch(() => {});
+      }
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

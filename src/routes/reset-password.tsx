@@ -1,14 +1,19 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { markAdminUnlocked } from "@/lib/admin-lock";
+import { authClient } from "@/lib/auth-client";
+
+type ResetSearch = { token?: string };
 
 export const Route = createFileRoute("/reset-password")({
+  validateSearch: (s: Record<string, unknown>): ResetSearch => {
+    const token = s["token"];
+    return typeof token === "string" && token.length > 0 ? { token } : {};
+  },
   head: () => ({
     meta: [
       { title: "Set a new password | Srivalli Textiles" },
@@ -25,40 +30,29 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
-  const [ready, setReady] = useState(false);
+  const { token } = Route.useSearch();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (window.location.hash.includes("type=recovery")) setReady(true);
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setReady(true);
-    });
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setReady(true);
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!token) return;
     setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error } = await authClient.resetPassword({ newPassword: password, token });
     setBusy(false);
     if (error) {
-      toast.error(error.message);
+      toast.error(error.message ?? "That reset link is invalid or has expired.");
       return;
     }
-    toast.success("Password updated");
-    markAdminUnlocked();
-    await navigate({ to: "/admin", replace: true });
+    toast.success("Password updated — please sign in.");
+    await navigate({ to: "/auth", replace: true });
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 shadow-soft">
         <h1 className="text-2xl font-semibold">Set a new password</h1>
-        {ready ? (
+        {token ? (
           <form onSubmit={submit} className="mt-6 space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="new-password">New password</Label>

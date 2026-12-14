@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "vite build",
+  "buildCommand": "bun run db:migrate && bun run build",
   "build": {
     "env": {
       "NITRO_PRESET": "vercel"
