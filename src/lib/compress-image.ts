@@ -19,21 +19,40 @@ function encode(canvas: HTMLCanvasElement, type: string, quality: number): Promi
  * falling back to JPEG on browsers that can't make WebP. Returns whichever is smallest —
  * and the original file if it cannot be read or would not get smaller.
  */
-/** Draws a subtle repeated/anchored watermark in the bottom-right so photos are hard to reuse. */
+/**
+ * Draws the store name repeated diagonally across the whole photo, so it is clearly
+ * visible and hard to crop out — a proper protective watermark, not just a corner mark.
+ * Semi-transparent white with a soft dark shadow keeps it readable on light and dark photos
+ * while still letting the product show through.
+ */
 function drawWatermark(ctx: CanvasRenderingContext2D, width: number, height: number, text: string) {
-  const fontSize = Math.max(14, Math.round(Math.min(width, height) * 0.045));
+  const fontSize = Math.max(16, Math.round(Math.min(width, height) * 0.038));
   ctx.save();
-  ctx.font = `600 ${fontSize}px Manrope, Arial, sans-serif`;
-  ctx.textAlign = "right";
-  ctx.textBaseline = "bottom";
-  const pad = Math.round(fontSize * 0.6);
-  // Dark shadow + light text so it stays legible on both light and dark photos.
-  ctx.shadowColor = "rgba(0,0,0,0.55)";
-  ctx.shadowBlur = Math.round(fontSize * 0.25);
+  ctx.font = `700 ${fontSize}px Manrope, Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  // Rotate the canvas so the repeated text runs diagonally across the image.
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate((-28 * Math.PI) / 180);
+  const textWidth = ctx.measureText(text).width;
+  const tileW = Math.max(textWidth + fontSize * 3, fontSize * 8);
+  const tileH = fontSize * 3.4;
+  // Cover more than the image's diagonal so rotation never leaves bare corners.
+  const reach = Math.ceil(Math.sqrt(width * width + height * height));
+  ctx.shadowColor = "rgba(0,0,0,0.4)";
+  ctx.shadowBlur = Math.round(fontSize * 0.2);
   ctx.shadowOffsetX = 1;
   ctx.shadowOffsetY = 1;
-  ctx.fillStyle = "rgba(255,255,255,0.82)";
-  ctx.fillText(text, width - pad, height - pad);
+  ctx.fillStyle = "rgba(255,255,255,0.3)";
+  let row = 0;
+  for (let y = -reach; y < reach; y += tileH) {
+    // Offset every other row (brick pattern) so the marks don't line up in columns.
+    const offset = (row % 2) * (tileW / 2);
+    for (let x = -reach; x < reach; x += tileW) {
+      ctx.fillText(text, x + offset, y);
+    }
+    row += 1;
+  }
   ctx.restore();
 }
 
